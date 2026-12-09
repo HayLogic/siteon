@@ -1,0 +1,17 @@
+.admin{min-height:100vh;background:var(--pale)}
+.admin h1{font-size:clamp(25px,4vw,38px);margin:12px 0}
+.admin-auth{display:grid;place-items:center;min-height:100vh;padding:18px}
+.admin-auth .card{width:min(100%,440px)}
+.admin-brand{display:inline-block;font-size:27px;font-weight:800;letter-spacing:-.075em}
+.admin-brand span{color:var(--purple)}
+.admin-form{display:grid;gap:14px;margin-top:18px}
+.admin-form label{display:grid;gap:5px;font-weight:700}
+.admin :is(input,select,textarea){width:100%;min-width:0;min-height:44px;font:inherit;color:var(--ink);background:#fff;border:1px solid #c9bfdc;border-radius:9px;padding:7px 10px}
+.admin button.primary{border:0}
+.admin button:disabled{opacity:.6;cursor:default}
+.admin [role=alert]{color:#a22341}
+.admin-auth .secondary,.admin-auth p + button{margin-top:14px}
+.admin-factor{display:grid;gap:8px;overflow-wrap:anywhere}
+.admin-header{border-bottom:1px solid var(--line);background:#fff}
+.admin-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px}
+.admin-main{padding-block:30px}
