@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import { amd, clientStatuses, date, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
+import { createSite } from "../../sites/actions";
 import { saveClient } from "../actions";
 
 export default async function Client({ params, searchParams }) {
@@ -11,7 +12,7 @@ export default async function Client({ params, searchParams }) {
   const client = records(await db.from("workspaces").select("*").eq("id",id).maybeSingle());
   if (!client) notFound();
 
-  const [team, sites, subscriptions, plans, payments, changes, notes, audit] = (await Promise.all([
+  const [team, sites, subscriptions, plans, payments, changes, notes, audit, templates] = (await Promise.all([
     db.from("users").select("id,name").in("role",["manager","superadmin"]).order("name"),
     db.from("sites").select("id,name,status,subdomain,custom_domain").eq("workspace_id",id).order("name"),
     db.from("subscriptions").select("*,plan:plans!subscriptions_plan_id_fkey(name),pending:plans!subscriptions_pending_plan_id_fkey(name)").eq("workspace_id",id).order("created_at",{ascending:false}),
@@ -20,12 +21,14 @@ export default async function Client({ params, searchParams }) {
     db.from("change_requests").select("id,text,status,sla_due_at").eq("workspace_id",id).order("created_at",{ascending:false}).limit(50),
     db.from("notes").select("id,text,created_at,author:users(name)").eq("workspace_id",id).is("lead_id",null).order("created_at",{ascending:false}).limit(50),
     db.from("audit_log").select("*").eq("workspace_id",id).order("at",{ascending:false}).order("id",{ascending:false}).limit(50),
+    db.from("templates").select("id,name").order("name"),
   ])).map(records);
 
   return <>
     <a className="text-link" href="/admin/clients">← Հաճախորդներ</a>
     <h1>{client.name}</h1>
     {result === "saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
+    {result === "duplicate" && <p role="alert">Այս ենթադոմենն արդեն օգտագործվում է։</p>}
     {result === "error" && <p role="alert">Չհաջողվեց պահպանել փոփոխությունը։</p>}
     <div className="admin-grid">
       <section className="card"><h2>Բիզնեսի տվյալներ</h2>
@@ -36,7 +39,14 @@ export default async function Client({ params, searchParams }) {
           <button className="button primary">Պահպանել</button>
         </form>
       </section>
-      <section className="card"><h2>Կայքեր</h2>{sites.length ? <ul className="admin-items">{sites.map(site => <li key={site.id}><strong>{site.name}</strong><p>{site.custom_domain || `${site.subdomain}.siteon.am`} · {siteStatuses[site.status]}</p></li>)}</ul> : <p>Կայքեր չկան։</p>}</section>
+      <section className="card"><h2>Կայքեր</h2>{sites.length ? <ul className="admin-items">{sites.map(site => <li key={site.id}><a href={`/admin/sites/${site.id}`}>{site.name}</a><p>{site.custom_domain || `${site.subdomain}.siteon.am`} · {siteStatuses[site.status]}</p></li>)}</ul> : <p>Կայքեր չկան։</p>}
+        <form className="admin-form" action={createSite.bind(null,id)}>
+          <label>Կայքի անուն<input name="name" defaultValue={client.name} required maxLength={120} /></label>
+          <label>Ենթադոմեն<input name="subdomain" required maxLength={63} pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" placeholder="example" /></label>
+          <label>Շաբլոն<select name="template" required>{templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+          <button className="button primary">Ստեղծել կայք</button>
+        </form>
+      </section>
       <section className="card"><h2>Բաժանորդագրություններ</h2>{subscriptions.length ? <ul className="admin-items">{subscriptions.map(sub => <li key={sub.id}>
         <strong>{sub.plan.name} · {amd(sub.price_amd)}</strong>
         <p>Պայմանագիր՝ {date(sub.contract_start)} – {date(sub.contract_end)}</p>
