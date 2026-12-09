@@ -1,20 +1,21 @@
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
-import { amd, clientStatuses, date, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
+import { amd, auditEntities, clientStatuses, date, industryNames, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
+import { startSupport } from "../../../support/actions";
 import { createSite } from "../../sites/actions";
 import { saveClient } from "../actions";
 
 export default async function Client({ params, searchParams }) {
-  const { db } = await requireAdmin();
+  const { db,role } = await requireAdmin();
   const { id } = await params;
   const { result } = await searchParams;
   if (!uuid.test(id)) notFound();
   const client = records(await db.from("workspaces").select("*").eq("id",id).eq("is_internal",false).maybeSingle());
   if (!client) notFound();
 
-  const [team, sites, subscriptions, plans, payments, changes, notes, audit, templates] = (await Promise.all([
+  const [team, sites, subscriptions, plans, payments, changes, notes, audit, templates, members] = (await Promise.all([
     db.from("users").select("id,name").in("role",["manager","superadmin"]).order("name"),
-    db.from("sites").select("id,name,status,subdomain,custom_domain").eq("workspace_id",id).order("name"),
+    db.from("sites").select("id,name,status,subdomain,custom_domain,retain_until").eq("workspace_id",id).order("name"),
     db.from("subscriptions").select("*,plan:plans!subscriptions_plan_id_fkey(name),pending:plans!subscriptions_pending_plan_id_fkey(name)").eq("workspace_id",id).order("created_at",{ascending:false}),
     db.from("plans").select("id,name,code").order("price_amd"),
     db.from("payments").select("id,due_at,amount,status,provider_ref,paid_at,invoice_url").eq("workspace_id",id).order("due_at",{ascending:false}).limit(50),
@@ -22,6 +23,8 @@ export default async function Client({ params, searchParams }) {
     db.from("notes").select("id,text,created_at,author:users(name)").eq("workspace_id",id).is("lead_id",null).order("created_at",{ascending:false}).limit(50),
     db.from("audit_log").select("*").eq("workspace_id",id).order("at",{ascending:false}).order("id",{ascending:false}).limit(50),
     db.from("templates").select("id,name").order("name"),
+    role==="superadmin" ? db.from("workspace_members").select("user_id,users!inner(name,role)")
+      .eq("workspace_id",id).in("users.role",["owner","staff"]) : Promise.resolve({data:[]}),
   ])).map(records);
 
   return <>
@@ -32,14 +35,20 @@ export default async function Client({ params, searchParams }) {
     {result === "error" && <p role="alert">Չհաջողվեց պահպանել փոփոխությունը։</p>}
     <div className="admin-grid">
       <section className="card"><h2>Բիզնեսի տվյալներ</h2>
-        <dl className="admin-data">{[["Ոլորտ",client.industry],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
+        <dl className="admin-data">{[["Ոլորտ",industryNames[client.industry] || client.industry],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
         <form className="admin-form" action={saveClient.bind(null,id,"profile")}>
           <label>Կարգավիճակ<select name="status" defaultValue={client.status}>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
           <label>Մենեջեր<select name="manager" defaultValue={client.manager_id ?? ""}><option value="">Չնշանակված</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
           <button className="button primary">Պահպանել</button>
         </form>
       </section>
-      <section className="card"><h2>Կայքեր</h2>{sites.length ? <ul className="admin-items">{sites.map(site => <li key={site.id}><a href={`/admin/sites/${site.id}`}>{site.name}</a><p>{site.custom_domain || `${site.subdomain}.siteon.am`} · {siteStatuses[site.status]}</p></li>)}</ul> : <p>Կայքեր չկան։</p>}
+      {role==="superadmin" && members.length>0 && <section className="card"><h2>Աջակցություն</h2>
+        <form className="admin-form" action={startSupport.bind(null,id)}>
+          <label>Հաճախորդի հաշիվը<select name="member" required>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.users.name}</option>)}</select></label>
+          <button className="button secondary">Մուտք որպես հաճախորդ</button>
+        </form>
+      </section>}
+      <section className="card"><h2>Կայքեր</h2>{sites.length ? <ul className="admin-items">{sites.map(site => <li key={site.id}><a href={`/admin/sites/${site.id}`}>{site.name}</a><p>{site.custom_domain || `${site.subdomain}.siteon.am`} · {siteStatuses[site.status]}</p>{site.retain_until && <p>Տվյալների պահպանման ժամկետը՝ {date(site.retain_until)}</p>}</li>)}</ul> : <p>Կայքեր չկան։</p>}
         <form className="admin-form" action={createSite.bind(null,id)}>
           <label>Կայքի անուն<input name="name" defaultValue={client.name} required maxLength={120} /></label>
           <label>Ենթադոմեն<input name="subdomain" required maxLength={63} pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" placeholder="example" /></label>
@@ -66,8 +75,8 @@ export default async function Client({ params, searchParams }) {
         <form className="admin-form" action={saveClient.bind(null,id,"note")}><label>Նոր նշում<textarea name="text" required maxLength={2000} rows={3}/></label><button className="button secondary">Ավելացնել նշում</button></form>
       </section>
       <section className="card"><h2>Գործողությունների պատմություն</h2>{audit.length ? <ul className="admin-items">{audit.map(entry=><li key={entry.id}>
-        <details><summary>{({insert:"Ավելացում",update:"Փոփոխություն",delete:"Ջնջում"})[entry.action] || entry.action} · {date(entry.at,true)}</summary>
-          <p>{team.find(u=>u.id===entry.actor_id)?.name || entry.actor_id || "Համակարգ"} · {entry.entity}</p>
+        <details><summary>{({insert:"Ավելացում",update:"Փոփոխություն",delete:"Ջնջում",support_started:"Հաճախորդի դիտման սկիզբ",support_ended:"Հաճախորդի դիտման ավարտ"})[entry.action] || entry.action} · {date(entry.at,true)}</summary>
+          <p>{team.find(u=>u.id===entry.actor_id)?.name || entry.actor_id || "Համակարգ"} · {auditEntities[entry.entity] || entry.entity}</p>
           {entry.before && <><strong>Մինչև</strong><pre>{JSON.stringify(entry.before,null,2)}</pre></>}{entry.after && <><strong>Հետո</strong><pre>{JSON.stringify(entry.after,null,2)}</pre></>}
         </details>
       </li>)}</ul> : <p>Գործողություններ չկան։</p>}</section>
