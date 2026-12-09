@@ -17,7 +17,7 @@ export default async function Clients({ searchParams }) {
     id,name,industry,status,is_test,manager:users!workspaces_manager_id_fkey(name),
     subscriptions(id,status,plans!subscriptions_plan_id_fkey(name))
     ${plan ? ",match:subscriptions!inner(plan_id)" : ""}
-  `, { count: "exact" }).order("name").order("id").range(first,first+perPage-1);
+  `, { count: "exact" }).eq("is_internal",false).order("name").order("id").range(first,first+perPage-1);
   if (q) query = query.ilike("name", `%${q.replace(/[\\%_]/g, "\\$&")}%`);
   if (status) query = query.eq("status",status);
   if (plan) query = query.eq("match.plan_id",plan).neq("match.status","ended");

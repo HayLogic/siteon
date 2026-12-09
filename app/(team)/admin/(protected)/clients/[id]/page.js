@@ -9,7 +9,7 @@ export default async function Client({ params, searchParams }) {
   const { id } = await params;
   const { result } = await searchParams;
   if (!uuid.test(id)) notFound();
-  const client = records(await db.from("workspaces").select("*").eq("id",id).maybeSingle());
+  const client = records(await db.from("workspaces").select("*").eq("id",id).eq("is_internal",false).maybeSingle());
   if (!client) notFound();
 
   const [team, sites, subscriptions, plans, payments, changes, notes, audit, templates] = (await Promise.all([
