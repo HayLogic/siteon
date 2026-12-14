@@ -21,5 +21,9 @@ export async function generateMetadata({params}) {
 
 export default async function PublicTenant({params}) {
   const {site,page}=await pageData(params);
-  return <TenantSite site={site} page={page}/>;
+  return <TenantSite site={site} page={page} booking={{
+    slug:page.slug,locale:page.locale || "hy",
+    siteKey:process.env.TURNSTILE_SECRET_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined,
+  }}/>;
 }

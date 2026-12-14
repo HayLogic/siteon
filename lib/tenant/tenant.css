@@ -27,3 +27,5 @@
 .tenant-links,.tenant-footer{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .tenant-links a,.tenant-footer a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
 .tenant-footer{justify-content:space-between;border-top:1px solid var(--soft);padding-block:18px}
+.tenant-form .tenant-consent{display:flex;align-items:center;gap:8px}
+.tenant-form .tenant-consent input{width:18px;min-height:18px;flex:none;accent-color:var(--accent)}

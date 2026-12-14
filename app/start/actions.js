@@ -1,12 +1,11 @@
 "use server";
 
-import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { supabaseConfig } from "../../lib/supabase/config";
 
-const utmKeys = ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id"];
+import { requestFingerprint, utmKeys, verifyTurnstile } from "../../lib/turnstile";
 
 export async function submitStart(form) {
   const config = supabaseConfig();
@@ -34,22 +33,8 @@ export async function submitStart(form) {
     || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || field("consent")!=="yes") result("invalid");
   if (!token || token.length>2048) result("captcha");
 
-  let check;
-  try {
-    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify",{
-      method:"POST",
-      body:new URLSearchParams({ secret, response:token }),
-      cache:"no-store",
-      signal:AbortSignal.timeout(5000),
-    });
-    if (response.ok) check = await response.json();
-  } catch {
-    // An unverified response cannot submit a lead.
-  }
-  if (!check?.success || check.hostname!==expectedHost || check.action!=="siteon_start") result("captcha");
-
-  const forwarded = (await headers()).get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  const fingerprint = forwarded ? createHmac("sha256",secret).update(forwarded).digest("hex") : null;
+  if (!await verifyTurnstile(token,expectedHost,"siteon_start")) result("captcha");
+  const fingerprint = requestFingerprint(await headers());
   const db = createClient(config.url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
   const {error} = await db.rpc("submit_start_lead",{
     lead_name:name,lead_phone:phone,lead_email:email,tracking,

@@ -18,7 +18,7 @@ export async function proxy(request) {
   const path = request.nextUrl.pathname;
   let decoded;
   try { decoded=decodeURIComponent(path); } catch { return plain(404); }
-  if (/^\/tenant-(render|unavailable)(\/|$)/i.test(decoded)) return plain(404);
+  if (/^\/tenant-(render|unavailable|event)(\/|$)/i.test(decoded)) return plain(404);
   const host = classifyHost(request.headers.get("host"), process.env.SITEON_LOCAL_HOSTS==="1" || process.env.NODE_ENV==="development");
   if (!host) return plain(404);
   if (host.kind==="tenant") {
@@ -30,6 +30,10 @@ export async function proxy(request) {
     if (tenant.status==="suspended") {
       target.pathname="/tenant-unavailable";
       return NextResponse.rewrite(target,{headers:{"X-Robots-Tag":"noindex","Cache-Control":"private, no-store"}});
+    }
+    if (path==="/_tenant/events") {
+      target.pathname=`/tenant-event/${tenant.site}/${tenant.version}`;
+      return NextResponse.rewrite(target);
     }
     const mode=(tenant.badge?"1":"0")+(tenant.geo?"1":"0");
     target.pathname=`/tenant-render/${tenant.site}/${tenant.version}/${mode}${path === "/" ? "" : path}`;
