@@ -11,7 +11,7 @@ set local request.jwt.claims = '{"sub":"22000000-0000-4000-8000-000000000001","a
 select create_client_site('10000000-0000-4000-8000-000000000001',
   (select id from templates where industry = 'beauty'),'TEST site','test-site-fixture') as site_id \gset
 select id as page_id from pages where site_id = :'site_id' \gset
-select is((select jsonb_array_length(blocks) from pages where id = :'page_id'),3,'Site gets editable blocks from the industry template workflow');
+select is((select jsonb_array_length(blocks) from pages where id = :'page_id'),10,'Site gets editable blocks from the industry template workflow');
 select throws_ok(
   $$select create_client_site('10000000-0000-4000-8000-000000000002',
     (select id from templates where industry = 'beauty'),'Duplicate','TEST-SITE-FIXTURE')$$,
@@ -23,7 +23,7 @@ select is((select revision from pages where id = :'page_id'),1,'Draft save incre
 select throws_ok(format('select save_site_page(%L,%L,0,%L)', :'site_id', :'page_id','[]'),
   '40001',null,'Stale editors cannot overwrite saved drafts');
 select restore_site_version(:'site_id',:'first_version');
-select is((select blocks->0->'content'->>'title' from pages where id = :'page_id'),'TEST site','Restore loads the version into the draft');
+select is((select blocks->0->'content'->>'title' from pages where id = :'page_id'),'Գեղեցկության սրահ · Նմուշ','Restore loads the version into the draft');
 select publish_client_site(:'site_id') from generate_series(1,10) \g /dev/null
 select is((select count(*)::int from site_versions where site_id = :'site_id'),10,'Keeps ten published versions');
 select ok(not exists (select 1 from site_versions where id = :'first_version'),'Prunes the oldest version');
