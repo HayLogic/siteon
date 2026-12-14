@@ -1,0 +1,66 @@
+import { notFound } from "next/navigation";
+import { requireAdmin } from "../../../../../../lib/admin";
+import { amd, clientStatuses, date, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
+import { saveClient } from "../actions";
+
+export default async function Client({ params, searchParams }) {
+  const { db } = await requireAdmin();
+  const { id } = await params;
+  const { result } = await searchParams;
+  if (!uuid.test(id)) notFound();
+  const client = records(await db.from("workspaces").select("*").eq("id",id).maybeSingle());
+  if (!client) notFound();
+
+  const [team, sites, subscriptions, plans, payments, changes, notes, audit] = (await Promise.all([
+    db.from("users").select("id,name").in("role",["manager","superadmin"]).order("name"),
+    db.from("sites").select("id,name,status,subdomain,custom_domain").eq("workspace_id",id).order("name"),
+    db.from("subscriptions").select("*,plan:plans!subscriptions_plan_id_fkey(name),pending:plans!subscriptions_pending_plan_id_fkey(name)").eq("workspace_id",id).order("created_at",{ascending:false}),
+    db.from("plans").select("id,name,code").order("price_amd"),
+    db.from("payments").select("id,due_at,amount,status,provider_ref,paid_at,invoice_url").eq("workspace_id",id).order("due_at",{ascending:false}).limit(50),
+    db.from("change_requests").select("id,text,status,sla_due_at").eq("workspace_id",id).order("created_at",{ascending:false}).limit(50),
+    db.from("notes").select("id,text,created_at,author:users(name)").eq("workspace_id",id).is("lead_id",null).order("created_at",{ascending:false}).limit(50),
+    db.from("audit_log").select("*").eq("workspace_id",id).order("at",{ascending:false}).order("id",{ascending:false}).limit(50),
+  ])).map(records);
+
+  return <>
+    <a className="text-link" href="/admin/clients">← Հաճախորդներ</a>
+    <h1>{client.name}</h1>
+    {result === "saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
+    {result === "error" && <p role="alert">Չհաջողվեց պահպանել փոփոխությունը։</p>}
+    <div className="admin-grid">
+      <section className="card"><h2>Բիզնեսի տվյալներ</h2>
+        <dl className="admin-data">{[["Ոլորտ",client.industry],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
+        <form className="admin-form" action={saveClient.bind(null,id,"profile")}>
+          <label>Կարգավիճակ<select name="status" defaultValue={client.status}>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
+          <label>Մենեջեր<select name="manager" defaultValue={client.manager_id ?? ""}><option value="">Չնշանակված</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+          <button className="button primary">Պահպանել</button>
+        </form>
+      </section>
+      <section className="card"><h2>Կայքեր</h2>{sites.length ? <ul className="admin-items">{sites.map(site => <li key={site.id}><strong>{site.name}</strong><p>{site.custom_domain || `${site.subdomain}.siteon.am`} · {siteStatuses[site.status]}</p></li>)}</ul> : <p>Կայքեր չկան։</p>}</section>
+      <section className="card"><h2>Բաժանորդագրություններ</h2>{subscriptions.length ? <ul className="admin-items">{subscriptions.map(sub => <li key={sub.id}>
+        <strong>{sub.plan.name} · {amd(sub.price_amd)}</strong>
+        <p>Պայմանագիր՝ {date(sub.contract_start)} – {date(sub.contract_end)}</p>
+        <p>Հաջորդ գանձումը՝ {date(sub.next_charge_at)}</p>
+        {sub.pending && <p>Նախատեսված փաթեթ՝ {sub.pending.name} · {date(sub.pending_plan_at)}</p>}
+        {sub.next_charge_at && ["active","unpaid","suspended"].includes(sub.status) &&
+          <form className="admin-form" action={saveClient.bind(null,id,"plan")}>
+            <input type="hidden" name="subscription" value={sub.id} />
+            <label>Հաջորդ գանձման փաթեթը<select name="plan" defaultValue={sub.pending_plan_id || sub.plan_id}>{plans.filter(p=>p.code!=="crm_only" || !sub.site_id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <button className="button secondary">Պահպանել փաթեթը</button>
+          </form>}
+      </li>)}</ul> : <p>Բաժանորդագրություններ չկան։</p>}</section>
+      <section className="card"><h2>Վճարումներ</h2>{payments.length ? <ul className="admin-items">{payments.map(p=><li key={p.id}><strong>{amd(p.amount)} · {paymentStatuses[p.status]}</strong><p>{date(p.due_at)}{p.paid_at && ` · ${date(p.paid_at)}`}{p.provider_ref && ` · ${p.provider_ref}`}</p></li>)}</ul> : <p>Վճարումներ չկան։</p>}</section>
+      <section className="card"><h2>Փոփոխության հարցումներ</h2>{changes.length ? <ul className="admin-items">{changes.map(item=><li key={item.id}><strong>{item.text}</strong><p>{requestStatuses[item.status]} · {date(item.sla_due_at,true)}</p></li>)}</ul> : <p>Հարցումներ չկան։</p>}</section>
+      <section className="card"><h2>Նշումներ</h2>
+        {notes.length > 0 && <ul className="admin-items">{notes.map(note=><li key={note.id}><p>{note.text}</p><small>{note.author?.name || "—"} · {date(note.created_at,true)}</small></li>)}</ul>}
+        <form className="admin-form" action={saveClient.bind(null,id,"note")}><label>Նոր նշում<textarea name="text" required maxLength={2000} rows={3}/></label><button className="button secondary">Ավելացնել նշում</button></form>
+      </section>
+      <section className="card"><h2>Գործողությունների պատմություն</h2>{audit.length ? <ul className="admin-items">{audit.map(entry=><li key={entry.id}>
+        <details><summary>{({insert:"Ավելացում",update:"Փոփոխություն",delete:"Ջնջում"})[entry.action] || entry.action} · {date(entry.at,true)}</summary>
+          <p>{team.find(u=>u.id===entry.actor_id)?.name || entry.actor_id || "Համակարգ"} · {entry.entity}</p>
+          {entry.before && <><strong>Մինչև</strong><pre>{JSON.stringify(entry.before,null,2)}</pre></>}{entry.after && <><strong>Հետո</strong><pre>{JSON.stringify(entry.after,null,2)}</pre></>}
+        </details>
+      </li>)}</ul> : <p>Գործողություններ չկան։</p>}</section>
+    </div>
+  </>;
+}

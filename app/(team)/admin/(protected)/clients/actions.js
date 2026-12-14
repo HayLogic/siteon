@@ -1,0 +1,28 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "../../../../../lib/admin";
+import { clientStatuses, uuid } from "../../../../../lib/admin-format";
+
+export async function saveClient(client, action, form) {
+  const { db } = await requireAdmin();
+  if (!uuid.test(client)) redirect("/admin/clients");
+  let result;
+  if (action === "profile") {
+    const status = String(form.get("status") ?? "");
+    const manager = String(form.get("manager") ?? "");
+    if (Object.hasOwn(clientStatuses, status) && (!manager || uuid.test(manager))) {
+      result = await db.rpc("update_workspace", { client, new_status: status, manager: manager || null });
+    }
+  } else if (action === "plan") {
+    const plan = String(form.get("plan") ?? "");
+    const subscription = String(form.get("subscription") ?? "");
+    if (uuid.test(plan) && uuid.test(subscription)) result = await db.rpc("schedule_plan", { client, plan, subscription });
+  } else if (action === "note") {
+    const message = String(form.get("text") ?? "").trim();
+    if (message && message.length <= 2000) result = await db.rpc("add_client_note", { client, message });
+  }
+  revalidatePath("/admin/clients");
+  redirect(`/admin/clients/${client}?result=${result && !result.error ? "saved" : "error"}`);
+}

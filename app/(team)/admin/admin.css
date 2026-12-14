@@ -15,3 +15,35 @@
 .admin-header{border-bottom:1px solid var(--line);background:#fff}
 .admin-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:68px}
 .admin-main{padding-block:30px}
+.admin h2{font-size:21px;margin-bottom:12px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;margin-top:16px;align-items:start}
+.admin-filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:18px 0}
+.admin-filters label{display:grid;gap:4px;font-weight:700;flex:1 1 140px;min-width:0}
+.admin-table{min-width:0;background:#fff;border-radius:17px;overflow:hidden;text-align:left}
+.admin-table th,.admin-table td{overflow-wrap:anywhere}
+.admin-table tr>*:last-child{background:white;color:inherit}
+.admin-table thead tr>*:last-child{background:#f7f5fc}
+.admin-table a,.admin-items a{color:#5332c9;text-decoration:underline;text-underline-offset:3px}
+.admin-pagination{margin-top:14px;gap:12px}
+.admin-state{border-radius:100px;background:#f2ebff;padding:3px 8px;font-size:12px;white-space:nowrap}
+.state-active,.state-live{background:#e5f6ef;color:#176446}
+.state-unpaid,.state-suspended{background:#fff0e7;color:#a84626}
+.admin-data{margin:0;display:grid;gap:7px}
+.admin-data>div{display:grid;grid-template-columns:minmax(85px,1fr) 2fr;gap:7px;overflow-wrap:anywhere}
+.admin-data dt{font-weight:800}.admin-data dd{margin:0}
+.admin-items{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.admin-items>li+li{border-top:1px solid var(--line);padding-top:10px}
+.admin-items pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--pale);padding:8px;font-size:12px}
+.admin-items p{overflow-wrap:anywhere}
+.admin .card h3{margin:0 0 8px}
+@media(max-width:700px){
+  .admin-grid{grid-template-columns:1fr}
+  .admin-header .wrap{flex-wrap:wrap;padding-block:8px}.admin-header nav{order:3;flex:0 0 100%}
+  .admin-client-list,.admin-client-list tbody,.admin-client-list th,.admin-client-list td{display:block}
+  .admin-client-list tbody{display:grid;gap:12px}
+  .admin-client-list thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .admin-client-list{background:transparent;border-radius:0}
+  .admin-client-list tr{border:1px solid var(--line);border-radius:17px;background:#fff;padding:10px 14px}
+  .admin-client-list td,.admin-client-list th{padding:6px 0;border:0}
+  .admin-client-list td::before{content:attr(data-label) " · ";font-weight:700}
+}
