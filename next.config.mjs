@@ -2,7 +2,7 @@ const storage = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const bucket = storage && new URL("/storage/v1/object/public/tenant-public/**", storage);
 
 export default {
-  experimental: { trustHostHeader: true },
+  skipProxyUrlNormalize: true,
   images: {
     remotePatterns: bucket ? [bucket] : [],
     formats: ["image/webp"],

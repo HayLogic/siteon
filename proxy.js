@@ -11,14 +11,15 @@ function plain(status) {
 }
 
 function internalTarget(request) {
-  return new URL(request.nextUrl.pathname + request.nextUrl.search, "https://" + request.headers.get("host"));
+  // URL normalization is disabled so this origin matches the server's rewrite origin.
+  return new URL(request.nextUrl.pathname + request.nextUrl.search, request.url);
 }
 
 export async function proxy(request) {
   const path = request.nextUrl.pathname;
   let decoded;
   try { decoded=decodeURIComponent(path); } catch { return plain(404); }
-  if (/^\/tenant-(render|unavailable|event)(\/|$)/i.test(decoded)) return plain(404);
+  if (/^\/tenant-(render|unavailable|event|meta)(\/|$)/i.test(decoded)) return plain(404);
   const host = classifyHost(request.headers.get("host"), process.env.SITEON_LOCAL_HOSTS==="1" || process.env.NODE_ENV==="development");
   if (!host) return plain(404);
   if (host.kind==="tenant") {
@@ -35,9 +36,15 @@ export async function proxy(request) {
       target.pathname=`/tenant-event/${tenant.site}/${tenant.version}`;
       return NextResponse.rewrite(target);
     }
-    const mode=(tenant.badge?"1":"0")+(tenant.geo?"1":"0");
+    const localAudit=process.env.SITEON_LOCAL_HOSTS==="1" && process.env.SITEON_LOCAL_SEO_AUDIT==="1"
+      && host.hostname.endsWith(".localhost");
+    const mode=(tenant.badge?"1":"0")+(tenant.geo?"1":"0")+(localAudit?"1":"0");
+    if (["/sitemap.xml","/robots.txt","/llms.txt"].includes(path)) {
+      target.pathname=`/tenant-meta/${tenant.site}/${tenant.version}/${mode}${path}`;
+      return NextResponse.rewrite(target);
+    }
     target.pathname=`/tenant-render/${tenant.site}/${tenant.version}/${mode}${path === "/" ? "" : path}`;
-    return NextResponse.rewrite(target);
+    return NextResponse.rewrite(target,{headers:{"Cache-Control":"public, max-age=0, must-revalidate"}});
   }
   const adminPath = path === "/admin" || path.startsWith("/admin/");
   if (!adminPath && host.kind==="marketing") return NextResponse.next();

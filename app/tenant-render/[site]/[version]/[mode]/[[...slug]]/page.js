@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { TenantSite } from "../../../../../../lib/tenant/blocks";
 import { findPage, readPublished } from "../../../../../../lib/tenant/published";
 
+import { pageSeo, serializeSchema, structuredData } from "../../../../../../lib/tenant/seo";
+
 export const revalidate = 300;
 export async function generateStaticParams() { return []; }
 
@@ -11,19 +13,19 @@ async function pageData(params) {
   if (!published) notFound();
   const page = findPage(published,slug);
   if (!page) notFound();
-  return {site:{...published,flags:{powered_by:mode[0]==="1",geo:mode[1]==="1"}},page};
+  return {site:{...published,test:published.test && mode[2]!=="1",flags:{powered_by:mode[0]==="1",geo:mode[1]==="1"}},page};
 }
 
 export async function generateMetadata({params}) {
   const {page,site}=await pageData(params);
-  return {title: page.title, description: null, robots:site.test?{index:false,follow:false}:undefined};
+  return pageSeo(site,page);
 }
 
 export default async function PublicTenant({params}) {
   const {site,page}=await pageData(params);
-  return <TenantSite site={site} page={page} booking={{
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} booking={{
     slug:page.slug,locale:page.locale || "hy",
     siteKey:process.env.TURNSTILE_SECRET_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY
       ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined,
-  }}/>;
+  }}/></>;
 }

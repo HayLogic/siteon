@@ -25,11 +25,11 @@ select throws_ok(
   '22023',null,'Customer cannot be assigned as a manager');
 select schedule_plan(s.workspace_id,s.id,p.id)
 from subscriptions s cross join plans p
-where s.workspace_id = '10000000-0000-4000-8000-000000000002' and p.code = 'pro';
+where s.workspace_id = '10000000-0000-4000-8000-000000000002' and s.site_id is null and p.code = 'pro';
 select ok(exists(
   select 1 from subscriptions s join plans current on current.id = s.plan_id
   join plans pending on pending.id = s.pending_plan_id
-  where s.workspace_id = '10000000-0000-4000-8000-000000000002'
+  where s.workspace_id = '10000000-0000-4000-8000-000000000002' and s.site_id is null
     and current.code = 'business' and pending.code = 'pro' and s.pending_plan_at = s.next_charge_at
 ), 'Plan is scheduled without modifying the current plan');
 select add_client_note('10000000-0000-4000-8000-000000000001','TEST note');
