@@ -47,3 +47,15 @@
   .admin-client-list td,.admin-client-list th{padding:6px 0;border:0}
   .admin-client-list td::before{content:attr(data-label) " · ";font-weight:700}
 }
+.admin-inline{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px}
+.admin-versions{margin-top:17px}
+.admin-block{margin:0;padding:10px;min-width:0;border:1px solid var(--line);border-radius:11px}
+.admin-block legend{font-weight:800}
+.admin-block textarea{font-family:monospace}
+.admin-form .admin-check{display:flex;align-items:center;gap:6px;margin-right:auto}
+.admin-check input{width:18px;min-height:18px;accent-color:var(--purple)}
+.admin-preview{margin:15px auto 0;width:100%;border:1px solid var(--line);border-radius:14px;overflow:hidden;overflow-wrap:anywhere}
+.preview-mobile{max-width:360px}
+.admin-preview article{padding:18px;background:#fff}
+.admin-preview article:nth-child(odd){background:var(--pale)}
+.preview-desktop article{padding-inline:25px}
