@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../../../lib/admin";
 import { uuid } from "../../../../../lib/admin-format";
@@ -41,6 +41,7 @@ export async function changeSite(site, action, form) {
   if (action === "restore" && uuid.test(form.get("version"))) {
     result = await db.rpc("restore_site_version", { site, version: form.get("version") });
   }
+  if (!result?.error && result && action !== "restore") revalidateTag("tenant:" + site, { expire: 0 });
   revalidatePath("/admin/sites");
   redirect(`/admin/sites/${site}?result=${result && !result.error ? "saved" : "error"}`);
 }

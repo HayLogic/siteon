@@ -1,0 +1,25 @@
+import { notFound } from "next/navigation";
+import { TenantSite } from "../../../../../../lib/tenant/blocks";
+import { findPage, readPublished } from "../../../../../../lib/tenant/published";
+
+export const revalidate = 300;
+export async function generateStaticParams() { return []; }
+
+async function pageData(params) {
+  const {site,version,mode,slug} = await params;
+  const published = await readPublished(site,version);
+  if (!published) notFound();
+  const page = findPage(published,slug);
+  if (!page) notFound();
+  return {site:{...published,flags:{powered_by:mode[0]==="1",geo:mode[1]==="1"}},page};
+}
+
+export async function generateMetadata({params}) {
+  const {page,site}=await pageData(params);
+  return {title: page.title, description: null, robots:site.test?{index:false,follow:false}:undefined};
+}
+
+export default async function PublicTenant({params}) {
+  const {site,page}=await pageData(params);
+  return <TenantSite site={site} page={page}/>;
+}

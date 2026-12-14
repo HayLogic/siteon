@@ -1,10 +1,51 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
+import { classifyHost } from "./lib/tenant/host";
+import { publicTenantRpc } from "./lib/tenant/published";
 import { supabaseConfig } from "./lib/supabase/config";
 
+function plain(status) {
+  return new NextResponse(status === 404 ? "Էջը չի գտնվել" : "Ծառայությունը ժամանակավորապես անհասանելի է", {
+    status, headers:{"Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex","Cache-Control":"no-store"},
+  });
+}
+
+function internalTarget(request) {
+  return new URL(request.nextUrl.pathname + request.nextUrl.search, "https://" + request.headers.get("host"));
+}
+
 export async function proxy(request) {
+  const path = request.nextUrl.pathname;
+  let decoded;
+  try { decoded=decodeURIComponent(path); } catch { return plain(404); }
+  if (/^\/tenant-(render|unavailable)(\/|$)/i.test(decoded)) return plain(404);
+  const host = classifyHost(request.headers.get("host"), process.env.SITEON_LOCAL_HOSTS==="1" || process.env.NODE_ENV==="development");
+  if (!host) return plain(404);
+  if (host.kind==="tenant") {
+    let tenant;
+    try { tenant=await publicTenantRpc("resolve_public_tenant",{hostname:host.hostname,label:host.label}); }
+    catch { return plain(503); }
+    if (!tenant) return plain(404);
+    const target=internalTarget(request);
+    if (tenant.status==="suspended") {
+      target.pathname="/tenant-unavailable";
+      return NextResponse.rewrite(target,{headers:{"X-Robots-Tag":"noindex","Cache-Control":"private, no-store"}});
+    }
+    const mode=(tenant.badge?"1":"0")+(tenant.geo?"1":"0");
+    target.pathname=`/tenant-render/${tenant.site}/${tenant.version}/${mode}${path === "/" ? "" : path}`;
+    return NextResponse.rewrite(target);
+  }
+  const adminPath = path === "/admin" || path.startsWith("/admin/");
+  if (!adminPath && host.kind==="marketing") return NextResponse.next();
+  const target=internalTarget(request);
+  if (!adminPath) target.pathname=path==="/" ? "/admin" : "/admin"+path;
+  const respond=()=>adminPath ? NextResponse.next({request}) : NextResponse.rewrite(target,{request});
+  return refreshAdmin(request,respond);
+}
+
+async function refreshAdmin(request,respond) {
   const config = supabaseConfig();
-  let response = NextResponse.next({ request });
+  let response = respond();
   if (!config) return response;
 
   const supabase = createServerClient(config.url, config.key, {
@@ -13,7 +54,7 @@ export async function proxy(request) {
       getAll: () => request.cookies.getAll(),
       setAll(entries, headers) {
         for (const { name, value } of entries) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = respond();
         for (const { name, value, options } of entries) response.cookies.set(name, value, options);
         for (const [name, value] of Object.entries(headers ?? {})) response.headers.set(name, value);
       },
@@ -24,4 +65,4 @@ export async function proxy(request) {
   return response;
 }
 
-export const config = { matcher: "/admin/:path*" };
+export const config = { matcher: ["/((?!_next/).*)"] };
