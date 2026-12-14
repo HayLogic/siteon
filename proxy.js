@@ -46,15 +46,15 @@ export async function proxy(request) {
     target.pathname=`/tenant-render/${tenant.site}/${tenant.version}/${mode}${path === "/" ? "" : path}`;
     return NextResponse.rewrite(target,{headers:{"Cache-Control":"public, max-age=0, must-revalidate"}});
   }
-  const adminPath = path === "/admin" || path.startsWith("/admin/");
+  const adminPath = path === "/admin" || path.startsWith("/admin/") || path === "/cabinet" || path.startsWith("/cabinet/");
   if (!adminPath && host.kind==="marketing") return NextResponse.next();
   const target=internalTarget(request);
   if (!adminPath) target.pathname=path==="/" ? "/admin" : "/admin"+path;
   const respond=()=>adminPath ? NextResponse.next({request}) : NextResponse.rewrite(target,{request});
-  return refreshAdmin(request,respond);
+  return refreshSession(request,respond);
 }
 
-async function refreshAdmin(request,respond) {
+async function refreshSession(request,respond) {
   const config = supabaseConfig();
   let response = respond();
   if (!config) return response;
