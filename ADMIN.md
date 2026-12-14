@@ -9,3 +9,9 @@ Copy `.env.example` to `.env.local` and fill in the URL and publishable key show
 Run `npm run dev` and open `/admin`. Sign in with the account you just created, connect an authenticator app, and verify the six-digit code. Later sign-ins require the password and a current code. The hosted Supabase project must enable TOTP MFA and disable public Auth signups, as the checked-in local config does.
 
 Apply database changes through migrations in `supabase/migrations`. Never reset a hosted database to run tests. For a fresh local reset, use `supabase db reset` and repeat the bootstrap.
+
+## Sales intake
+
+To enable the public `/start` form, configure a Turnstile widget for the deployed site and fill in `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, and `SITEON_INTAKE_HOST` with the exact hostname. The web server also needs `SUPABASE_SERVICE_ROLE_KEY` for the captcha-gated intake RPC. Keep both secrets out of public environment variables. The admin routes continue to use the signed-in user's Supabase session and RLS.
+
+Check submitted leads and campaign parameters in `/admin/sales`. For local browser verification use Turnstile test configuration on your local domain. Without intake configuration, the dashboard and manual sales entry still work.

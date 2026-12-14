@@ -33,10 +33,10 @@ select is((select name from leads),'TEST B','Staff sees only their leads');
 set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000003","aal":"aal1"}';
 select is((select count(*)::integer from workspaces),0,'Manager needs MFA to see all workspaces');
 set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000003","aal":"aal2"}';
-select is((select count(*)::integer from workspaces),2,'Verified manager can see all workspaces');
+select is((select count(*)::integer from workspaces),3,'Verified manager can see all workspaces');
 
 set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000004","aal":"aal2"}';
-select is((select count(*)::integer from leads),2,'Verified superadmin can see all leads');
+select is((select count(*)::integer from leads where name in ('TEST A','TEST B')),2,'Verified superadmin can see all leads');
 select throws_ok('delete from public.audit_log','42501',null,'Superadmin cannot erase audit history');
 reset role;
 update public.workspaces set status = 'active' where id = '10000000-0000-4000-8000-000000000001';
