@@ -1,9 +1,19 @@
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
 import { classifyHost } from "../../../../lib/tenant/host";
 import { supabaseConfig } from "../../../../lib/supabase/config";
 import { requestFingerprint, utmKeys, verifyTurnstile } from "../../../../lib/turnstile";
 
 const contactEvents = ["call","whatsapp","viber","telegram"];
+
+function contactFingerprint(headers, key) {
+  const header = process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : "x-forwarded-for";
+  const ip = headers.get(header)?.split(",").at(-1)?.trim() || "";
+  const version = isIP(ip);
+  const source = version === 6 ? new URL(`http://[${ip}]`).hostname : version === 4 ? ip : "unknown";
+  return createHmac("sha256", key).update("tenant-contact:" + source).digest("hex");
+}
 
 export async function POST(request,{params}) {
   const result = (status,message) => Response.json({message},{status,headers:{"Cache-Control":"no-store"}});
@@ -25,7 +35,10 @@ export async function POST(request,{params}) {
   if (!payload || typeof payload!=="object") return result(400,"invalid");
   const db=createClient(config.url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   if (contactEvents.includes(payload.event)) {
-    const {error}=await db.rpc("track_tenant_contact",{tenant:site,revision:version,event:payload.event});
+    const {error}=await db.rpc("track_tenant_contact",{tenant:site,revision:version,event:payload.event,
+      fingerprint:contactFingerprint(request.headers,key)});
+    if (error?.code==="PT429") return Response.json({message:"limited"},{status:429,
+      headers:{"Cache-Control":"no-store","Retry-After":"60"}});
     return error ? result(400,"invalid") : new Response(null,{status:204});
   }
 
