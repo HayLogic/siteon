@@ -23,3 +23,5 @@ Tenant metadata and SEO files come from the published snapshot. A custom domain 
 After the local seed, run `supabase db query --file scripts/seed-tenant-demos.sql` to provision one test site per template. For local audits only, build and start with `SITEON_LOCAL_HOSTS=1 SITEON_LOCAL_SEO_AUDIT=1`. The audit setting permits crawlers only on `*.localhost`. Production test workspaces remain blocked.
 
 Run Lighthouse mobile Performance, SEO, and Accessibility against `http://lh-beauty.localhost:3000/`, then repeat for `lh-dental`, `lh-restaurant`, `lh-auto`, and `lh-education`. Use a production build with local Supabase. The starter demos leave image, map, and testimonial fields empty and can run without Turnstile.
+
+Contact analytics allow 20 counted clicks per IP and site in each minute. The app stores a short-lived keyed hash instead of the raw IP. Vercel uses its platform-provided forwarding header. Other deployments should have their trusted proxy set `X-Forwarded-For` with the client IP at the rightmost position. Requests without a valid address share one per-site bucket.
