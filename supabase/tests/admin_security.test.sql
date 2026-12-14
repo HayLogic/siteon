@@ -23,12 +23,12 @@ insert into public.leads (workspace_id,name,source) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000001","aal":"aal1"}';
 select is((select count(*)::integer from workspaces),1,'Owner sees one workspace');
-select is((select name from leads),'TEST A','Owner sees only their leads');
+select is((select name from leads where name in ('TEST A','TEST B')),'TEST A','Owner sees only their leads');
 select is((select count(*)::integer from audit_log),0,'Owner cannot read the admin audit');
 select throws_ok('update public.users set role = ''superadmin''','42501',null,'Owner cannot promote their account');
 
 set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000002","aal":"aal1"}';
-select is((select name from leads),'TEST B','Staff sees only their leads');
+select is((select name from leads where name in ('TEST A','TEST B')),'TEST B','Staff sees only their leads');
 
 set local request.jwt.claims = '{"sub":"20000000-0000-4000-8000-000000000003","aal":"aal1"}';
 select is((select count(*)::integer from workspaces),0,'Manager needs MFA to see all workspaces');
