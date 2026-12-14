@@ -25,3 +25,9 @@ After the local seed, run `supabase db query --file scripts/seed-tenant-demos.sq
 Run Lighthouse mobile Performance, SEO, and Accessibility against `http://lh-beauty.localhost:3000/`, then repeat for `lh-dental`, `lh-restaurant`, `lh-auto`, and `lh-education`. Use a production build with local Supabase. The starter demos leave image, map, and testimonial fields empty and can run without Turnstile.
 
 Contact analytics allow 20 counted clicks per IP and site in each minute. The app stores a short-lived keyed hash instead of the raw IP. Vercel uses its platform-provided forwarding header. Other deployments should have their trusted proxy set `X-Forwarded-For` with the client IP at the rightmost position. Requests without a valid address share one per-site bucket.
+
+## Client cabinet
+
+Use `/cabinet` with an owner or staff Auth account and a matching workspace membership. The app hostname also supports `/cabinet` beside `/admin`. Keep `SITEON_CABINET_SMS_OTP` unset until Supabase phone auth and an SMS provider are configured.
+
+For staff invitations, configure `SITEON_CABINET_INVITE_ORIGIN`, authorize the exact `/cabinet/accept` redirect in Supabase Auth, configure email delivery, and keep the service role key server-side. The default Supabase invite email's verification link supplies the invite session. New users set their password on the acceptance page.
