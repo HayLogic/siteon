@@ -15,3 +15,11 @@ Apply local migrations and set `NEXT_PUBLIC_SUPABASE_URL` and the public Supabas
 Production routes `siteon.am` and `www.siteon.am` to marketing, `app.siteon.am` to admin, and a tenant subdomain or a configured custom domain to its current published version. Domains must point at the deployment. The application checks live status on each request and uses a version-specific ISR cache for content. Publishing invalidates the previous cache tag.
 
 Tenant booking uses the same Turnstile credentials as marketing. Authorize the serving domains in Turnstile and configure the server-only service role key. Tenant bookings use the `siteon_tenant` Turnstile action and validate the actual tenant hostname. Contact counters send no cookies and do not interrupt normal links.
+
+Tenant metadata and SEO files come from the published snapshot. A custom domain takes canonical precedence over the Siteon subdomain. The active subscription's `geo` flag controls `llms.txt` and AI crawler access. Test workspaces emit `noindex` and block crawling. Enter real business details, services and FAQ answers before publishing; starting placeholder entries are omitted from structured data.
+
+## Lighthouse mobile checks
+
+After the local seed, run `supabase db query --file scripts/seed-tenant-demos.sql` to provision one test site per template. For local audits only, build and start with `SITEON_LOCAL_HOSTS=1 SITEON_LOCAL_SEO_AUDIT=1`. The audit setting permits crawlers only on `*.localhost`. Production test workspaces remain blocked.
+
+Run Lighthouse mobile Performance, SEO, and Accessibility against `http://lh-beauty.localhost:3000/`, then repeat for `lh-dental`, `lh-restaurant`, `lh-auto`, and `lh-education`. Use a production build with local Supabase. The starter demos leave image, map, and testimonial fields empty and can run without Turnstile.
