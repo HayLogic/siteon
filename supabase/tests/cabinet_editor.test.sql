@@ -18,7 +18,9 @@ select lives_ok($$select cabinet_save_block('38000000-0000-4000-8000-00000000000
 select throws_ok($$select cabinet_save_block('38000000-0000-4000-8000-000000000002','38000000-0000-4000-8000-000000000003',1,'hero','{"enabled":false}')$$,'22023',null,'Owner cannot change block structure');
 select matches(cabinet_reserve_photo('38000000-0000-4000-8000-000000000002',500),'^10000000-0000-4000-8000-000000000001/.*\.webp$','WebP reservation is tenant-scoped');
 select lives_ok($$select cabinet_publish('38000000-0000-4000-8000-000000000002')$$,'Owner can publish');
+reset role;
 select is((select count(*)::int from tasks where site_id='38000000-0000-4000-8000-000000000002' and kind='cabinet_publish'),1,'Publish creates a manager task');
+set local role authenticated;
 select cabinet_request_change('38000000-0000-4000-8000-000000000002','TEST change');
 select is(cabinet_request_quota('38000000-0000-4000-8000-000000000002'),0,'Starter quota is consumed');
 select throws_ok($$select cabinet_request_change('38000000-0000-4000-8000-000000000002','TEST overflow')$$,'PT429',null,'Second request is blocked by plan');

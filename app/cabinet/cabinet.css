@@ -26,3 +26,8 @@
 .cabinet details{border-top:1px solid var(--line);padding-block:9px}
 .cabinet summary{font-weight:700;min-height:42px;padding-block:7px}
 .cabinet-spaced{margin-top:16px}
+.cabinet-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin-block:14px}
+.cabinet-lead{background:var(--pale);border-radius:11px;padding:10px;margin-bottom:8px}
+.cabinet-lead>a{font-weight:800;color:var(--purple);display:inline-flex;align-items:center;min-height:44px}
+.cabinet-lead label{display:block}
+.cabinet dd{overflow-wrap:anywhere}
