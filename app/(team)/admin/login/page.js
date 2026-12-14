@@ -1,0 +1,25 @@
+import { redirect } from "next/navigation";
+import { teamSession } from "../../../../lib/admin";
+import { supabaseConfig } from "../../../../lib/supabase/config";
+import { signIn } from "../actions";
+
+export default async function Login({ searchParams }) {
+  const session = await teamSession();
+  if (session) redirect(session.verified ? "/admin" : "/admin/verify");
+  const { error } = await searchParams;
+  const configured = Boolean(supabaseConfig());
+
+  return <main className="admin-auth">
+    <div className="card">
+      <a className="admin-brand" href="/">siteon<span>.am</span></a>
+      <h1>Թիմի մուտք</h1>
+      {!configured && <p role="status">Մուտքի ծառայությունը դեռ կարգավորված չէ։</p>}
+      {error && <p role="alert">Չհաջողվեց մուտք գործել։ Ստուգեք տվյալները և կրկին փորձեք։</p>}
+      <form className="admin-form" action={signIn}>
+        <label>Էլ․ փոստ<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
+        <label>Գաղտնաբառ<input name="password" type="password" autoComplete="current-password" maxLength={1024} required /></label>
+        <button className="button primary" disabled={!configured}>Մուտք գործել</button>
+      </form>
+    </div>
+  </main>;
+}
