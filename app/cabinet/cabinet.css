@@ -31,3 +31,5 @@
 .cabinet-lead>a{font-weight:800;color:var(--purple);display:inline-flex;align-items:center;min-height:44px}
 .cabinet-lead label{display:block}
 .cabinet dd{overflow-wrap:anywhere}
+.cabinet-items{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.cabinet-items li+li{border-top:1px solid var(--line);padding-top:10px}
