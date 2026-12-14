@@ -8,8 +8,8 @@ export default async function Tasks({searchParams}) {
   const {db} = await requireAdmin();
   const {manager:requested,result} = await searchParams;
   const manager = uuid.test(requested) ? requested : "";
-  let builds = db.from("tasks").select("id,text,done,due_at,manager_id,workspaces(id,name)")
-    .eq("kind","build_site").order("done").order("due_at",{nullsFirst:false}).limit(100);
+  let builds = db.from("tasks").select("id,text,kind,done,due_at,manager_id,workspaces(id,name)")
+    .in("kind",["build_site","cabinet_publish"]).order("done").order("due_at",{nullsFirst:false}).limit(100);
   let requests = db.from("change_requests").select("id,text,status,sla_due_at,manager_id,workspaces(id,name)")
     .order("sla_due_at",{nullsFirst:false}).limit(100);
   if (manager) { builds=builds.eq("manager_id",manager); requests=requests.eq("manager_id",manager); }
@@ -47,7 +47,7 @@ export default async function Tasks({searchParams}) {
       const overdue = item.due_at && Date.parse(item.due_at)<now && !["done","closed"].includes(item.status);
       return <article key={`${item.type}:${item.id}`} className={`card${overdue?" admin-overdue":""}`}>
         <h2>{item.text}</h2>
-        <p>{item.type==="build"?"Կայքի կառուցում":"Փոփոխության հարցում"} · <a href={`/admin/clients/${item.workspaces.id}`}>{item.workspaces.name}</a></p>
+        <p>{item.type==="build"?(item.kind==="cabinet_publish"?"Հաճախորդի հրապարակում":"Կայքի կառուցում"):"Փոփոխության հարցում"} · <a href={`/admin/clients/${item.workspaces.id}`}>{item.workspaces.name}</a></p>
         <p>{team.find(u=>u.id===item.manager_id)?.name || "Չնշանակված"} · {date(item.due_at,true)}</p>
         {overdue && <strong className="admin-overdue-label">Ժամկետանց</strong>}
         <form className="admin-form" action={updateWorkItem.bind(null,item.id,item.type,manager)}>

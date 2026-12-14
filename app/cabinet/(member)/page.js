@@ -5,7 +5,7 @@ import { canonicalOrigin } from "../../../lib/tenant/seo";
 
 export default async function Home({searchParams}) {
   const query=await searchParams;
-  const {db,workspace,memberships}=await cabinetWorkspace(query.workspace);
+  const {db,workspace,memberships,role}=await cabinetWorkspace(query.workspace);
   if (!workspace) return <section className="card"><h1>Ձեր կաբինետը</h1><p>Այս հաշվին աշխատանքային տարածք դեռ կցված չէ։</p></section>;
   const [sites,subscriptions]=(await Promise.all([
     db.from("sites").select("id,name,subdomain,custom_domain,status").eq("workspace_id",workspace.id).order("name"),
@@ -34,6 +34,7 @@ export default async function Home({searchParams}) {
       {site?.status==="live" && <a className="text-link" href={canonicalOrigin({subdomain:site.subdomain,customDomain:site.custom_domain})}>Բացել կայքը →</a>}
       <p>Փաթեթ՝ {subscription?.plan?.name || "—"}</p>
       <p>Հաջորդ վճարումը՝ {date(subscription?.next_charge_at)}</p>
+      {site && role==="owner" && <a className="text-link" href={cabinetUrl("/editor",workspace.id,site.id)}>Խմբագրել կայքը →</a>}
     </section>
   </>;
 }
