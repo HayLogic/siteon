@@ -15,6 +15,7 @@ export default async function Login({searchParams}) {
       <label>Գաղտնաբառ<input type="password" name="password" autoComplete="current-password" required maxLength={1024}/></label>
       <button className="button primary">Մուտք գործել</button>
     </form>
+    <a className="text-link" href="/cabinet/reset">Մոռացե՞լ եք գաղտնաբառը</a>
     {sms && <form className="cabinet-form" action={phoneOtp}>
       <label>Հեռախոս<input name="phone" type="tel" autoComplete="tel" placeholder="+374…" required/></label>
       {otp && <label>SMS կոդ<input name="token" inputMode="numeric" autoComplete="one-time-code" required maxLength={6}/></label>}

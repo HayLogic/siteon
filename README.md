@@ -33,3 +33,9 @@ Use `/cabinet` with an owner or staff Auth account and a matching workspace memb
 For staff invitations, configure `SITEON_CABINET_INVITE_ORIGIN`, authorize the exact `/cabinet/accept` redirect in Supabase Auth, configure email delivery, and keep the service role key server-side. The default Supabase invite email's verification link supplies the invite session. New users set their password on the acceptance page.
 
 Site editing uses the template's field definitions in both admin and cabinet. Replace yellow bracketed text before publishing. Managers can prefill supported business details from a registration lead. Image uploads are converted to WebP before being stored. Staff invitations reserve a seat until expiry and grant access only after the matching, verified email account accepts. Allow the cabinet invite redirect (including its invitation query parameter) in Supabase Auth when configuring email.
+
+### Notifications
+
+Set the server environment values in .env.example for Telegram, Resend and the scheduled worker. Use a verified Resend sender and the cabinet origin for links in Armenian staff invitation and password reset emails. Configure the Telegram bot webhook at /api/notifications/telegram with TELEGRAM_WEBHOOK_SECRET. Add the bot to the team chat and set its chat ID. Owners connect a private chat from their cabinet with a one-use link.
+
+Call GET /api/notifications/dispatch every minute using Authorization: Bearer followed by CRON_SECRET. Lead creation also starts delivery immediately. The worker retries failures and checks for notes or stage changes before delivering one-hour reminders.

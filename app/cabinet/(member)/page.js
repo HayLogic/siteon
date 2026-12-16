@@ -1,3 +1,4 @@
+import { connectTelegram } from "../notifications";
 import { notFound } from "next/navigation";
 import { cabinetUrl, cabinetWorkspace } from "../../../lib/cabinet";
 import { date, records } from "../../../lib/admin-format";
@@ -26,6 +27,7 @@ export default async function Home({searchParams}) {
       {sites.map(s=><a className="button secondary" aria-current={s.id===site?.id?"page":undefined}
         key={s.id} href={cabinetUrl("",workspace.id,s.id)}>{s.name}</a>)}
     </nav>}
+    {role==="owner" && process.env.TELEGRAM_BOT_USERNAME && <form action={connectTelegram.bind(null,workspace.id)}><button className="button secondary">Միացնել Telegram ծանուցումները</button></form>}
     <h2>Այս ամիս</h2>
     <dl className="cabinet-metrics">{[["Այցեր",totals.visits],["Հայտեր",totals.leads],["Զանգի սեղմումներ",totals.calls],["WhatsApp-ի սեղմումներ",totals.whatsapp]].map(([label,value])=>
       <div className="card" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
