@@ -21,17 +21,25 @@ export async function crmAction(workspace,lead,operation,form) {
   let result;
   if (operation==="invite" && role==="owner") {
     const email=field("email").toLowerCase();
-    result=await db.rpc("cabinet_invite_staff",{workspace,email});
-    if (!result.error && !result.data) {
-      const config=supabaseConfig();
-      const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
-      const origin=URL.parse(process.env.SITEON_CABINET_INVITE_ORIGIN || "");
-      if (!config || !secret || !origin || !["https:","http:"].includes(origin.protocol)) {
-        result={error:{code:"mail"}};
-      } else {
-        const service=createClient(config.url,secret,{auth:{persistSession:false,autoRefreshToken:false}});
-        result=await service.auth.admin.inviteUserByEmail(email,{redirectTo:new URL("/cabinet/accept",origin).href});
-        if (!result.error) result=await db.rpc("cabinet_invite_staff",{workspace,email});
+    const config=supabaseConfig();
+    const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const origin=URL.parse(process.env.SITEON_CABINET_INVITE_ORIGIN || "");
+    if (!config || !secret || !origin || (origin.protocol!=="https:" &&
+      !(origin.protocol==="http:" && ["localhost","127.0.0.1"].includes(origin.hostname)))) {
+      result={error:{code:"mail"}};
+    } else {
+      result=await db.rpc("cabinet_invite_staff",{workspace,email});
+      if (!result.error && result.data.invite) {
+        const link=new URL("/cabinet/accept",origin);
+        link.searchParams.set("invite",result.data.invite);
+        const auth={persistSession:false,autoRefreshToken:false,flowType:"implicit"};
+        if (result.data.existing) {
+          const publicClient=createClient(config.url,config.key,{auth});
+          result=await publicClient.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:link.href}});
+        } else {
+          const service=createClient(config.url,secret,{auth});
+          result=await service.auth.admin.inviteUserByEmail(email,{redirectTo:link.href});
+        }
       }
     }
   } else if (operation==="merge") {

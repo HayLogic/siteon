@@ -31,3 +31,5 @@ Contact analytics allow 20 counted clicks per IP and site in each minute. The ap
 Use `/cabinet` with an owner or staff Auth account and a matching workspace membership. The app hostname also supports `/cabinet` beside `/admin`. Keep `SITEON_CABINET_SMS_OTP` unset until Supabase phone auth and an SMS provider are configured.
 
 For staff invitations, configure `SITEON_CABINET_INVITE_ORIGIN`, authorize the exact `/cabinet/accept` redirect in Supabase Auth, configure email delivery, and keep the service role key server-side. The default Supabase invite email's verification link supplies the invite session. New users set their password on the acceptance page.
+
+Site editing uses the template's field definitions in both admin and cabinet. Replace yellow bracketed text before publishing. Managers can prefill supported business details from a registration lead. Image uploads are converted to WebP before being stored. Staff invitations reserve a seat until expiry and grant access only after the matching, verified email account accepts. Allow the cabinet invite redirect (including its invitation query parameter) in Supabase Auth when configuring email.

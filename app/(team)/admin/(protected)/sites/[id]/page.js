@@ -2,20 +2,25 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import { date, records, siteStatuses, uuid } from "../../../../../../lib/admin-format";
 import { changeSite } from "../actions";
-import Editor from "../editor";
+import SiteEditor from "../../../../../../lib/editor/editor";
 
 export default async function Site({ params, searchParams }) {
-  const { db } = await requireAdmin();
+  const { db,role } = await requireAdmin();
   const { id } = await params;
-  const { result } = await searchParams;
+  const { result,restored,page:requested } = await searchParams;
   if (!uuid.test(id)) notFound();
-  const site = records(await db.from("sites").select("*,templates(name)").eq("id",id).maybeSingle());
+  const site = records(await db.from("sites").select("*,templates(name,blocks_schema)").eq("id",id).maybeSingle());
   if (!site) notFound();
-  const [pages,versions] = (await Promise.all([
-    db.from("pages").select("id,slug,blocks,revision").eq("site_id",id).order("order"),
+  const [pages,versions,intakes,subscription] = (await Promise.all([
+    db.from("pages").select("id,slug,title,blocks,revision").eq("site_id",id).order("order"),
     db.from("site_versions").select("id,created_at").eq("site_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(10),
+    db.from("leads").select("id,name,phone,email,intake,workspaces!inner(is_internal)")
+      .eq("source","form").eq("workspaces.is_internal",true).order("created_at",{ascending:false}).limit(30),
+    db.from("subscriptions").select("plan:plans!subscriptions_plan_id_fkey(limits)").eq("site_id",id)
+      .in("status",["active","unpaid","suspended"]).limit(1).maybeSingle(),
   ])).map(records);
-  const home = pages.find(p=>p.slug==="") || pages[0];
+  const home = requested?pages.find(p=>p.id===requested):pages.find(p=>p.slug==="") || pages[0];
+  if (requested && !home) notFound();
 
   return <>
     <a className="text-link" href={`/admin/clients/${site.workspace_id}`}>← Հաճախորդի տվյալներ</a>
@@ -23,10 +28,13 @@ export default async function Site({ params, searchParams }) {
     {result === "saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
     {result === "error" && <p role="alert">Չհաջողվեց կատարել գործողությունը։</p>}
     <div className="admin-inline">
-      {site.status !== "suspended" && <form action={changeSite.bind(null,id,"publish")}><button className="button primary">Հրապարակել պահպանված սևագիրը</button></form>}
       <form action={changeSite.bind(null,id,site.status==="suspended"?"unsuspend":"suspend")}><button className="button secondary">{site.status==="suspended"?"Վերագործարկել":"Կասեցնել"}</button></form>
     </div>
-    {home && <Editor key={home.id+`:${home.revision}:${result||""}`} site={id} page={home.id} initialRevision={home.revision} initialBlocks={home.blocks} />}
+    {pages.length > 1 && <nav aria-label="Էջեր" className="admin-inline">{pages.map(p=><a key={p.id}
+      className="button secondary" href={`/admin/sites/${id}?page=${p.id}`}>{p.title}</a>)}</nav>}
+    {home && <SiteEditor key={home.id+`:${restored||""}`} scope="admin"
+      site={{id,name:site.name,workspaceId:site.workspace_id,theme:site.theme,status:site.status,flags:subscription?.plan?.limits}} page={home}
+      schema={site.templates.blocks_schema} emergency={role==="superadmin"} intakes={intakes} />}
     <section className="card admin-versions"><h2>Հրապարակված տարբերակներ</h2>
       {versions.length ? <ul className="admin-items">{versions.map(version=><li key={version.id}>
         <form className="admin-inline" action={changeSite.bind(null,id,"restore")}>

@@ -1,65 +1,38 @@
 import { notFound } from "next/navigation";
 import { cabinetUrl,cabinetWorkspace } from "../../../../lib/cabinet";
 import { records } from "../../../../lib/admin-format";
-import { editSite } from "./actions";
-
-const types={
-  hero:["Վերնամաս","title","text","cta","image"], about:["Մեր մասին","title","text","image"],
-  services:["Ծառայություններ","title","text","items"], gallery:["Լուսանկարներ","title","items"],
-  faq:["Հարցեր","title","items"], map:["Քարտեզ","title","address"], booking:["Ամրագրում","title","text"],
-  contacts:["Կապ","title","text","phone","email","address","hours","whatsapp","viber","telegram"],
-  footer:["Ստորագիր","text"],
-};
-types.contact=types.contacts;
-const labels={title:"Վերնագիր",text:"Տեքստ",cta:"Կոճակի տեքստ",items:"Ցանկ (JSON)",phone:"Հեռախոս",email:"Էլ․ փոստ",
-  address:"Հասցե",hours:"Աշխատանքային ժամեր",whatsapp:"WhatsApp",viber:"Viber",telegram:"Telegram"};
+import SiteEditor from "../../../../lib/editor/editor";
+import { requestChange } from "./actions";
 
 export default async function Editor({searchParams}) {
   const q=await searchParams;
   const {db,role,workspace}=await cabinetWorkspace(q.workspace);
   if (!workspace || role!=="owner") notFound();
-  const sites=records(await db.from("sites").select("id,name,status").eq("workspace_id",workspace.id).order("name"));
+  const sites=records(await db.from("sites").select("id,name,status,theme,templates(blocks_schema)").eq("workspace_id",workspace.id).order("name"));
   const site=q.site?sites.find(s=>s.id===q.site):sites[0];
   if (!site && q.site) notFound();
   if (!site) return <p>Խմբագրման համար կայք դեռ չկա։</p>;
-  const [pages,remaining]=(await Promise.all([
+  const [pages,remaining,subscription]=(await Promise.all([
     db.from("pages").select("id,title,revision,blocks").eq("site_id",site.id).order("order"),
     db.rpc("cabinet_request_quota",{tenant:site.id}),
+    db.from("subscriptions").select("plan:plans!subscriptions_plan_id_fkey(limits)").eq("site_id",site.id)
+      .in("status",["active","unpaid","suspended"]).limit(1).maybeSingle(),
   ])).map(records);
   const messages={saved:"Փոփոխությունը պահպանված է։",error:"Չհաջողվեց պահպանել փոփոխությունը։",
     stale:"Սևագիրը փոխվել է։ Թարմացրեք էջը և կրկին փորձեք։",limit:"Այս ամսվա սահմանաչափը սպառվել է։"};
-  const action=editSite.bind(null,workspace.id,site.id);
+  const page=q.page?pages.find(p=>p.id===q.page):pages[0];
+  if (q.page && !page) notFound();
   return <>
     <a className="text-link" href={cabinetUrl("",workspace.id,site.id)}>← Կաբինետ</a>
     <h1>Խմբագրել կայքը</h1>
     <nav className="cabinet-links" aria-label="Կայքեր">{sites.map(s=><a className="button secondary" key={s.id} href={cabinetUrl("/editor",workspace.id,s.id)}>{s.name}</a>)}</nav>
     {Object.hasOwn(messages,q.status) && <p role={q.status==="saved"?"status":"alert"}>{messages[q.status]}</p>}
-    <div className="cabinet-stack">{pages.map(page=><section className="card" key={page.id}>
-      <h2>{page.title}</h2>
-      {page.blocks.filter(b=>types[b.type]).map(b=>{
-        const [title,...fields]=types[b.type];
-        const photo=fields.includes("image") || b.type==="gallery";
-        return <details key={b.id}><summary>{title}</summary><form className="cabinet-form" action={action.bind(null,"save")}>
-          <input type="hidden" name="draft" value={page.id}/><input type="hidden" name="revision" value={page.revision}/><input type="hidden" name="block" value={b.id}/>
-          {fields.filter(field=>field!=="image").map(field=>{
-            const name="content_"+field;
-            const value=b.content[field];
-            return <label key={field}>{labels[field]}
-              {field==="items" || field==="text"?<textarea name={name} rows={3} maxLength={30000} defaultValue={field==="items"?JSON.stringify(value||[],null,2):value||""}/>:
-                ["whatsapp","viber"].includes(field)?<select name={name} defaultValue={String(value===true)}><option value="false">Անջատված</option><option value="true">Միացված</option></select>:
-                  <input name={name} defaultValue={value||""} maxLength={1000}/>}
-            </label>;
-          })}
-          {photo && <><label>Լուսանկար (մինչև 800 ԿԲ)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp,image/avif"/></label>
-            <label>Լուսանկարի նկարագրություն<input name="photo_alt" maxLength={160}/></label>
-            {b.type==="gallery" && <input type="hidden" name="gallery" value="yes"/>}</>}
-          <button className="button secondary">Պահպանել սևագիրը</button>
-        </form></details>;
-      })}
-    </section>)}</div>
-    <form className="cabinet-form" action={action.bind(null,"publish")}><button className="button primary" disabled={site.status==="suspended"}>Հրապարակել</button></form>
+    {pages.length>1 && <nav aria-label="Էջեր" className="cabinet-links">{pages.map(p=><a key={p.id} className="button secondary"
+      href={cabinetUrl("/editor",workspace.id,site.id)+"&page="+p.id}>{p.title}</a>)}</nav>}
+    {page && <SiteEditor key={page.id} scope="cabinet" site={{id:site.id,name:site.name,workspaceId:workspace.id,theme:site.theme,status:site.status,flags:subscription?.plan?.limits}}
+      page={page} schema={site.templates.blocks_schema}/>}
     <section className="card cabinet-spaced"><h2>Փոփոխության հարցում</h2><p>Այս ամիս մնացել է {remaining} հարցում։</p>
-      <form className="cabinet-form" action={action.bind(null,"request")}><label>Նկարագրեք փոփոխությունը<textarea name="message" required maxLength={2000}/></label>
+      <form className="cabinet-form" action={requestChange.bind(null,workspace.id,site.id)}><label>Նկարագրեք փոփոխությունը<textarea name="message" required maxLength={2000}/></label>
         <button className="button secondary" disabled={!remaining}>Ուղարկել հարցումը</button></form>
     </section>
   </>;
