@@ -1,4 +1,4 @@
-import Script from "next/script";
+import TurnstileWidget from "../../lib/turnstile-widget";
 import RouteShell from "../route-shell";
 import c from "../copy.json";
 import { supabaseConfig } from "../../lib/supabase/config";
@@ -27,7 +27,6 @@ export default async function StartPage({ searchParams }) {
     {plan && <p><strong>{plan.name}</strong> · {plan.price}</p>}
     {result && <p role="alert">{resultMessages[result]}</p>}
     {enabled && <form className="card start-form" action={submitStart}>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
       <input type="hidden" name="plan" value={plan?.name || ""}/>
       {["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id"].map(key=>typeof params[key]==="string" &&
         <input key={key} type="hidden" name={key} value={params[key].slice(0,160)} />)}
@@ -38,7 +37,7 @@ export default async function StartPage({ searchParams }) {
       <label>Instagram<input name="instagram" maxLength={180}/></label>
       <label>Հասցե<input name="address" maxLength={250} autoComplete="street-address"/></label>
       <label className="start-consent"><input type="checkbox" name="consent" value="yes" required/> Համաձայն եմ, որ siteon.am-ը կապվի ինձ հետ այս հայտի վերաբերյալ։</label>
-      <div className="cf-turnstile" data-sitekey={siteKey} data-action="siteon_start" data-size="flexible"/>
+      <TurnstileWidget siteKey={siteKey} action="siteon_start" />
       <button className="button primary">Ուղարկել հայտը</button>
     </form>}
     {!enabled && !result && <p>Գրանցումը դեռ հասանելի չէ։</p>}
