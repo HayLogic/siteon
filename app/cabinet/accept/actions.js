@@ -13,7 +13,13 @@ export async function acceptInvite(form) {
   const password=String(form.get("password")??"");
   if (!db || !uuid.test(invite) || access_token.length>8192 || refresh_token.length>2048 ||
     password.length>1024 || (password && password.length<12)) return {error:true};
-  if (access_token || refresh_token) {
+  const token_hash=String(form.get("hash")??"");
+  if (token_hash) {
+    const type=form.get("type");
+    if (!["invite","magiclink"].includes(type) || !/^[a-z0-9_-]{20,256}$/i.test(token_hash)) return {error:true};
+    const {error}=await db.auth.verifyOtp({token_hash,type});
+    if (error) return {error:true};
+  } else if (access_token || refresh_token) {
     if (!access_token || !refresh_token) return {error:true};
     const {error}=await db.auth.setSession({access_token,refresh_token});
     if (error) return {error:true};

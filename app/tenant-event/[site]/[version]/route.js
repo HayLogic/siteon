@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { dispatchNotifications } from "../../../../lib/notifications/server";
 import { createHmac } from "node:crypto";
 import { isIP } from "node:net";
 import { createClient } from "@supabase/supabase-js";
@@ -58,5 +60,6 @@ export async function POST(request,{params}) {
   const {error}=await db.rpc("submit_tenant_lead",{tenant:site,revision:version,slug:payload.slug,locale:payload.locale,
     lead_name:name,lead_phone:phone,message:payload.message,tracking,fingerprint:requestFingerprint(request.headers)});
   if (error) return result(error.code==="PT429"?429:400,error.code==="PT429"?"limited":"invalid");
+  after(()=>dispatchNotifications());
   return result(201,"sent");
 }

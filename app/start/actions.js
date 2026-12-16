@@ -1,4 +1,6 @@
 "use server";
+import { after } from "next/server";
+import { dispatchNotifications } from "../../lib/notifications/server";
 
 import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
@@ -40,5 +42,6 @@ export async function submitStart(form) {
     lead_name:name,lead_phone:phone,lead_email:email,tracking,
     details:{plan,industry,instagram,address,consent_at:new Date().toISOString()},fingerprint,
   });
+  if (!error) after(()=>dispatchNotifications());
   result(error ? (error.code==="PT429"?"limited":"unavailable") : "sent");
 }
