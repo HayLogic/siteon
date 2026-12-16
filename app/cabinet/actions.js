@@ -1,25 +1,28 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { reportPath } from "../../lib/monthly-reports";
 import { getSupabase } from "../../lib/supabase/server";
 
 export async function signIn(form) {
   const db=await getSupabase();
   const email=String(form.get("email")??"").trim();
   const password=String(form.get("password")??"");
-  if (!db || !email || email.length>254 || !password || password.length>1024) redirect("/cabinet/login?error=1");
+  const report=form.get("report");
+  const failure=reportPath(report)==="/cabinet"?"/cabinet/login?error=1":"/cabinet/login?error=1&report="+report;
+  if (!db || !email || email.length>254 || !password || password.length>1024) redirect(failure);
   const {error}=await db.auth.signInWithPassword({email,password});
-  if (error) redirect("/cabinet/login?error=1");
-  await finishSignIn(db);
+  if (error) redirect(failure);
+  await finishSignIn(db,report);
 }
 
-async function finishSignIn(db) {
+async function finishSignIn(db,report) {
   const { data }=await db.rpc("admin_role");
   if (!["owner","staff"].includes(data)) {
     await db.auth.signOut({scope:"local"});
     redirect("/cabinet/login?error=1");
   }
-  redirect("/cabinet");
+  redirect(reportPath(report));
 }
 
 export async function phoneOtp(form) {
