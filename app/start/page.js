@@ -1,7 +1,8 @@
+import { randomUUID } from "node:crypto";
 import TurnstileWidget from "../../lib/turnstile-widget";
 import RouteShell from "../route-shell";
 import c from "../copy.json";
-import { supabaseConfig } from "../../lib/supabase/config";
+import { notificationDb } from "../../lib/notifications/server";
 import { submitStart } from "./actions";
 
 const resultMessages = {
@@ -15,19 +16,24 @@ const industries = ["Գեղեցկության սրահ","Ատամնաբուժա�
 
 export default async function StartPage({ searchParams }) {
   const params = await searchParams;
-  const plan = c.packages.find(({ name }) => name === params.plan);
   const contact = process.env.NEXT_PUBLIC_WHATSAPP_URL;
   const title = params.contact === "whatsapp" ? c.cta["Secondary button"] : c.cta["Primary button"];
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  const enabled = Boolean(supabaseConfig() && siteKey && process.env.TURNSTILE_SECRET_KEY &&
-    process.env.SITEON_INTAKE_HOST && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const db=notificationDb();
+  const {data:offer}=db ? await db.rpc("start_offer") : {};
+  const enabled=Boolean(offer?.ready && offer.version && siteKey && process.env.TURNSTILE_SECRET_KEY &&
+    process.env.SITEON_INTAKE_HOST);
   const result = Object.hasOwn(resultMessages,params.result) ? params.result : null;
 
   return <RouteShell title={title}>
-    {plan && <p><strong>{plan.name}</strong> · {plan.price}</p>}
+    <section className="card offer-summary">
+      <h2>{c.offer.title}</h2>
+      <p><strong>{offer ? Number(offer.price).toLocaleString("en-US")+" ֏ / ամիս" : c.offer.price}</strong> · {c.offer.subline}</p>
+    </section>
     {result && <p role="alert">{resultMessages[result]}</p>}
     {enabled && <form className="card start-form" action={submitStart}>
-      <input type="hidden" name="plan" value={plan?.name || ""}/>
+      <input type="hidden" name="request_id" value={randomUUID()}/>
+      <input type="hidden" name="version" value={offer.version}/>
       {["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id"].map(key=>typeof params[key]==="string" &&
         <input key={key} type="hidden" name={key} value={params[key].slice(0,160)} />)}
       <label>Բիզնեսի անուն<input name="name" maxLength={120} required autoComplete="organization"/></label>
@@ -37,8 +43,10 @@ export default async function StartPage({ searchParams }) {
       <label>Instagram<input name="instagram" maxLength={180}/></label>
       <label>Հասցե<input name="address" maxLength={250} autoComplete="street-address"/></label>
       <label className="start-consent"><input type="checkbox" name="consent" value="yes" required/> Համաձայն եմ, որ siteon.am-ը կապվի ինձ հետ այս հայտի վերաբերյալ։</label>
+      <a className="text-link" href={"/paymanner?v="+encodeURIComponent(offer.version)} target="_blank" rel="noopener">Կարդալ պայմանագիրը →</a>
+      <label className="start-consent"><input type="checkbox" name="accepted" value="yes" required/> Կարդացել և ընդունում եմ պայմանագիրը։</label>
       <TurnstileWidget siteKey={siteKey} action="siteon_start" />
-      <button className="button primary">Ուղարկել հայտը</button>
+      <button className="button primary">Հաստատել գրանցումը</button>
     </form>}
     {!enabled && !result && <p>Գրանցումը դեռ հասանելի չէ։</p>}
     {contact && <a className="button secondary" href={contact}>{c.cta["Secondary button"]}</a>}

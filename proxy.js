@@ -39,7 +39,7 @@ export async function proxy(request) {
     const localAudit=process.env.SITEON_LOCAL_HOSTS==="1" && process.env.SITEON_LOCAL_SEO_AUDIT==="1"
       && host.hostname.endsWith(".localhost");
     const mode=(tenant.badge?"1":"0")+(tenant.geo?"1":"0")+(localAudit?"1":"0");
-    if (["/sitemap.xml","/robots.txt","/llms.txt"].includes(path)) {
+    if (["/sitemap.xml","/robots.txt","/llms.txt","/favicon.png"].includes(path)) {
       target.pathname=`/tenant-meta/${tenant.site}/${tenant.version}/${mode}${path}`;
       return NextResponse.rewrite(target);
     }

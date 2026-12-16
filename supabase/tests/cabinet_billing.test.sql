@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(5);
+select plan(7);
 insert into auth.users(id,email) values
  ('39100000-0000-4000-8000-000000000001','cabinet-billing-a@example.invalid'),
  ('39100000-0000-4000-8000-000000000002','cabinet-billing-b@example.invalid');
@@ -20,6 +20,12 @@ set local request.jwt.claims='{"sub":"39100000-0000-4000-8000-000000000002","aal
 select throws_ok($$select cabinet_schedule_plan('39100000-0000-4000-8000-000000000003',(select id from plans where code='pro'))$$,
  '42501',null,'Other owner cannot request a plan change');
 set local request.jwt.claims='{"sub":"39100000-0000-4000-8000-000000000001","aal":"aal1"}';
+select is(cabinet_multi_plans(),false,'Cabinet plan changes are disabled by default');
+select throws_ok($$select cabinet_schedule_plan('39100000-0000-4000-8000-000000000003',(select id from plans where code='pro'))$$,
+ '42501',null,'A direct request cannot bypass the disabled feature');
+reset role;
+update private.cabinet_features set enabled=true where name='multi_plans';
+set local role authenticated;
 select is(cabinet_schedule_plan('39100000-0000-4000-8000-000000000003',(select id from plans where code='pro')),
  current_date+10,'New plan starts at next charge');
 select is((select p.code from subscriptions s join plans p on p.id=s.plan_id where s.id='39100000-0000-4000-8000-000000000003'),

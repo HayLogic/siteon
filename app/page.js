@@ -1,6 +1,6 @@
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, CircleHelp,
-  Clock3, Globe2, GraduationCap, Headphones, LayoutTemplate, MapPin, Menu,
+  Clock3, GraduationCap, Headphones, LayoutTemplate, MapPin, Menu,
   MessageCircle, MousePointer2, Search, ShieldCheck, Sparkles, Utensils, Wrench,
 } from "lucide-react";
 import c from "./copy.json";
@@ -9,7 +9,7 @@ const features = [LayoutTemplate, MapPin, MessageCircle, MousePointer2, ShieldCh
 const examples = [Sparkles, CircleHelp, Utensils, Wrench, GraduationCap];
 const links = [
   ["#features", c.headings[2]],
-  ["#pricing", "Փաթեթներ"],
+  ["#pricing", "Արժեքը"],
   ["#examples", "Օրինակներ"],
   ["#faq", "Հարցեր"],
 ];
@@ -18,8 +18,8 @@ function Brand() {
   return <a className="brand" href="/" aria-label="siteon.am"><span className="brand-mark"><i/><i/><i/><i/></span>siteon<span>.am</span></a>;
 }
 
-function Start({ children = c.hero["Primary button"], plan }) {
-  return <a className="button primary" href={plan ? `/start?plan=${encodeURIComponent(plan)}` : "/start"}>{children}<ArrowRight size={17}/></a>;
+function Start({ children = c.hero["Primary button"] }) {
+  return <a className="button primary" href="/start">{children}<ArrowRight size={17}/></a>;
 }
 
 function Dashboard() {
@@ -41,8 +41,14 @@ function Testimonials({ reviews = [] }) {
 }
 
 export default function Home() {
-  const hero = c.hero;
+  const {hero,offer}=c;
+  const offerSchema={
+    "@context":"https://schema.org","@type":"Offer",name:offer.title,url:"https://siteon.am/start",
+    price:5000,priceCurrency:"AMD",
+    priceSpecification:{"@type":"UnitPriceSpecification",price:5000,priceCurrency:"AMD",unitCode:"MON",billingDuration:"P12M"},
+  };
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(offerSchema).replace(/</g,"\\u003c")}} />
     <header className="header"><div className="wrap header-inner"><Brand/><nav aria-label="Հիմնական ընտրացանկ">{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><div className="header-actions"><Start/><details className="mobile-nav"><summary aria-label="Ընտրացանկ"><Menu size={24}/></summary><nav>{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav></details></div></div></header>
     <main>
       <section className="hero"><div className="wrap hero-inner">
@@ -58,14 +64,18 @@ export default function Home() {
         </div>
       </div></section>
       <section className="section wrap problem" id="problem"><h2>{c.headings[1]}</h2>
-        <div className="grid three">{c.problemCards.map(([title,body],i)=>{const Icon=[Search,MapPin,Sparkles][i];return <article className="card" key={title}><span className={`icon icon-${i}`}><Icon size={22}/></span><h3>{title}</h3><p>{body}</p></article>})}</div>
+        <div className="grid two">{c.problemCards.map(([title,body],i)=>{const Icon=[Search,MapPin][i];return <article className="card" key={title}><span className={`icon icon-${i}`}><Icon size={22}/></span><h3>{title}</h3><p>{body}</p></article>})}</div>
         <p className="section-note">{c.problem["Bottom line"]}</p>
       </section>
       <section className="section tinted" id="features"><div className="wrap"><h2>{c.headings[2]}</h2><div className="grid three">{c.features.map(([title,body],i)=>{const Icon=features[i];return <article className="card" key={title}><span className={`icon icon-${i%3}`}><Icon size={22}/></span><h3>{title}</h3><p>{body}</p></article>})}</div></div></section>
       <section className="section wrap steps" id="steps"><h2>{c.headings[3]}</h2><ol className="grid four">{c.steps.map(([title,body],i)=><li key={title}><span className="step-number">{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol><Start>{c.cta["Primary button"]}</Start></section>
-      <section className="section tinted" id="pricing"><div className="wrap"><h2>{c.headings[4]}</h2><p className="section-note intro">{c.packageCopy.Subtitle}</p><div className="grid three prices">{c.packages.map(p=><article className={`card plan${p.badge ? " popular" : ""}`} key={p.name}>
-        {p.badge && <span className="popular-badge">{p.badge}</span>}<h3>{p.name}</h3><div className="plan-price">{p.price.split("/")[0]}<small>/{p.price.split("/")[1]}</small></div><p>{p.tagline}</p><ul className="checked">{p.bullets.map(b=><li key={b}><Check size={16}/>{b}</li>)}</ul><Start plan={p.name}>{p.button}</Start>
-      </article>)}</div><a className="text-link" href="#comparison">{c.packageCopy["Link under cards"]}</a></div></section>
+      <section className="section tinted" id="pricing"><div className="wrap">
+        <article className="card offer-card">
+          <h2>{offer.title}</h2><p className="offer-price">{offer.price}</p><p>{offer.subline}</p>
+          <ul className="checked">{offer.includes.map(item=><li key={item}><Check size={16}/>{item}</li>)}</ul>
+          <Start>{offer.button}</Start>
+        </article>
+      </div></section>
       <section className="section wrap crm" id="crm"><div><h2>{c.headings[5]}</h2><p>{c.crm.Text}</p><ul className="checked">{c.crmBullets.map(b=><li key={b}><Check size={17}/>{b}</li>)}</ul><a className="text-link" href="#crm-board">{c.crm.Button}</a></div>
         <div className="crm-board" id="crm-board"><div className="board-title"><MessageCircle size={20}/>CRM</div><div className="board-columns">{["Նոր","Կապվել ենք","Գրանցված"].map((stage,i)=><div key={stage}><b><i/>{stage}</b>{[["Անի","Մարի"],["Արամ"],["Լիլիթ"]][i].map(name=><span key={name}><strong>{name}</strong><small><Clock3 size={12}/>10:24</small></span>)}</div>)}</div></div>
       </section>

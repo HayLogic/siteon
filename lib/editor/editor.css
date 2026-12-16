@@ -6,9 +6,7 @@
 .editor-panels,.editor-fields,.editor-rows,.editor-row-fields{display:grid;gap:8px;min-width:0}
 .editor-fields,.editor-rows{margin-top:10px}
 .editor-field{display:grid;gap:4px;min-width:0;margin:0}
-fieldset.editor-field,.editor-hours,.editor-row{padding:9px;border:1px solid var(--line);border-radius:10px;min-width:0;margin:0}
-.editor-hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.editor-hours small{grid-column:1/-1}
+fieldset.editor-field,.editor-row{padding:9px;border:1px solid var(--line);border-radius:10px;min-width:0;margin:0}
 .editor-field label,.editor-field legend{font-weight:700}
 .site-editor :is(input:not([type=checkbox]),textarea,select){min-width:0;width:100%;min-height:44px;font:inherit;border:1px solid #b7aacb;border-radius:9px;padding:6px 8px;color:var(--ink);background:#fff}
 .site-editor :is(input,textarea).editor-placeholder,.site-editor mark{background:#ffec99;color:#3d2d00}
@@ -28,3 +26,10 @@ fieldset.editor-field,.editor-hours,.editor-row{padding:9px;border:1px solid var
 .site-editor button:disabled{opacity:.6}
 .site-editor [role=alert]{color:#9d1636}
 @media(max-width:850px){.editor-grid{grid-template-columns:minmax(0,1fr)}}
+.editor-settings{margin-block:12px;display:grid;gap:10px;min-width:0}
+.editor-settings h2{font-size:20px}
+.editor-settings>button{justify-self:start}
+.editor-logo{max-width:160px;height:56px;object-fit:contain;object-position:left}
+.editor-public>a{overflow-wrap:anywhere;text-decoration:underline}
+.editor-import-list{padding-inline-start:22px;overflow-wrap:anywhere}
+.editor-import-value{white-space:pre-wrap}

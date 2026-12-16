@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { cabinetUrl,cabinetWorkspace } from "../../../../lib/cabinet";
 import { records } from "../../../../lib/admin-format";
+import { editorPublicUrl } from "../../../../lib/editor/public-url";
 import SiteEditor from "../../../../lib/editor/editor";
 import { requestChange } from "./actions";
 
@@ -8,7 +9,7 @@ export default async function Editor({searchParams}) {
   const q=await searchParams;
   const {db,role,workspace}=await cabinetWorkspace(q.workspace);
   if (!workspace || role!=="owner") notFound();
-  const sites=records(await db.from("sites").select("id,name,status,theme,templates(blocks_schema)").eq("workspace_id",workspace.id).order("name"));
+  const sites=records(await db.from("sites").select("id,name,status,theme,subdomain,custom_domain,logo_path,templates(blocks_schema)").eq("workspace_id",workspace.id).order("name"));
   const site=q.site?sites.find(s=>s.id===q.site):sites[0];
   if (!site && q.site) notFound();
   if (!site) return <p>Խմբագրման համար կայք դեռ չկա։</p>;
@@ -29,7 +30,7 @@ export default async function Editor({searchParams}) {
     {Object.hasOwn(messages,q.status) && <p role={q.status==="saved"?"status":"alert"}>{messages[q.status]}</p>}
     {pages.length>1 && <nav aria-label="Էջեր" className="cabinet-links">{pages.map(p=><a key={p.id} className="button secondary"
       href={cabinetUrl("/editor",workspace.id,site.id)+"&page="+p.id}>{p.title}</a>)}</nav>}
-    {page && <SiteEditor key={page.id} scope="cabinet" site={{id:site.id,name:site.name,workspaceId:workspace.id,theme:site.theme,status:site.status,flags:subscription?.plan?.limits}}
+    {page && <SiteEditor key={page.id} scope="cabinet" site={{id:site.id,name:site.name,workspaceId:workspace.id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}}
       page={page} schema={site.templates.blocks_schema}/>}
     <section className="card cabinet-spaced"><h2>Փոփոխության հարցում</h2><p>Այս ամիս մնացել է {remaining} հարցում։</p>
       <form className="cabinet-form" action={requestChange.bind(null,workspace.id,site.id)}><label>Նկարագրեք փոփոխությունը<textarea name="message" required maxLength={2000}/></label>

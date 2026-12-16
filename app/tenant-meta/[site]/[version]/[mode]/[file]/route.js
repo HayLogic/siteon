@@ -1,11 +1,30 @@
+import sharp from "sharp";
+import { assetUrl } from "../../../../../../lib/tenant/content";
 import { readPublished } from "../../../../../../lib/tenant/published";
 import { siteSeoFile } from "../../../../../../lib/tenant/seo";
+
+const missing=()=>new Response(null,{status:404,headers:{"Cache-Control":"no-store"}});
+
+async function favicon(site) {
+  const src=assetUrl(site.workspaceId,{path:site.logoPath});
+  if (!src) return missing();
+  try {
+    const response=await fetch(src,{signal:AbortSignal.timeout(5000),redirect:"error"});
+    if (!response.ok) return missing();
+    const bytes=await sharp(Buffer.from(await response.arrayBuffer()),{limitInputPixels:20000000})
+      .resize(64,64,{fit:"contain",background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+    return new Response(new Uint8Array(bytes),{headers:{
+      "Content-Type":"image/png","Cache-Control":"public, max-age=0, must-revalidate",
+    }});
+  } catch {return missing();}
+}
 
 export async function GET(_, {params}) {
   const {site,version,mode,file}=await params;
   const published=await readPublished(site,version);
+  if (file==="favicon.png" && published) return favicon(published);
   const document=published && siteSeoFile(file,{...published,test:published.test && mode[2]!=="1"},mode[1]==="1");
-  if (!document) return new Response(null,{status:404,headers:{"Cache-Control":"no-store"}});
+  if (!document) return missing();
   return new Response(document.body,{headers:{"Content-Type":document.type+"; charset=utf-8",
     "Cache-Control":"public, max-age=0, must-revalidate"}});
 }
