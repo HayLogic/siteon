@@ -89,5 +89,5 @@ h1 em{font-style:normal;color:var(--purple);display:block}
 .start-form :is(input,select){min-width:0;width:100%;min-height:44px;border:1px solid #c9bfdc;border-radius:9px;padding:7px 10px;font:inherit}
 .start-form .start-consent{display:flex;align-items:center;gap:8px}
 .start-form .start-consent input{min-height:18px;width:18px;flex:none;accent-color:var(--purple)}
-.start-form .cf-turnstile{margin-inline:-5px;min-width:0}
+.start-form .turnstile-widget{margin-inline:-5px;min-width:0}
 .start-form .primary{border:0}

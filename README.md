@@ -16,6 +16,17 @@ Production routes `siteon.am` and `www.siteon.am` to marketing, `app.siteon.am` 
 
 Tenant booking uses the same Turnstile credentials as marketing. Authorize the serving domains in Turnstile and configure the server-only service role key. Tenant bookings use the `siteon_tenant` Turnstile action and validate the actual tenant hostname. Contact counters send no cookies and do not interrupt normal links.
 
+To test Turnstile on `/start` and tenant booking forms locally, run `npm run dev` with these values in `.env.local`. The forms still require the Supabase configuration above.
+
+```dotenv
+SITEON_LOCAL_HOSTS=1
+SITEON_INTAKE_HOST=localhost
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+```
+
+With `NODE_ENV=development`, `SITEON_LOCAL_HOSTS=1`, and a [documented Cloudflare test secret](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), the server accepts a successful Siteverify response even when it contains a dummy hostname or action. All other configurations require an exact hostname and action match. Run the verification tests with `node --test lib/turnstile.test.mjs`.
+
 Tenant metadata and SEO files come from the published snapshot. A custom domain takes canonical precedence over the Siteon subdomain. The active subscription's `geo` flag controls `llms.txt` and AI crawler access. Test workspaces emit `noindex` and block crawling. Enter real business details, services and FAQ answers before publishing; starting placeholder entries are omitted from structured data.
 
 ## Lighthouse mobile checks
