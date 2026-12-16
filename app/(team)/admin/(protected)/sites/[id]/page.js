@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import { date, records, siteStatuses, uuid } from "../../../../../../lib/admin-format";
 import { changeSite } from "../actions";
+import { editorPublicUrl } from "../../../../../../lib/editor/public-url";
 import SiteEditor from "../../../../../../lib/editor/editor";
 
 export default async function Site({ params, searchParams }) {
@@ -33,7 +34,7 @@ export default async function Site({ params, searchParams }) {
     {pages.length > 1 && <nav aria-label="Էջեր" className="admin-inline">{pages.map(p=><a key={p.id}
       className="button secondary" href={`/admin/sites/${id}?page=${p.id}`}>{p.title}</a>)}</nav>}
     {home && <SiteEditor key={home.id+`:${restored||""}`} scope="admin"
-      site={{id,name:site.name,workspaceId:site.workspace_id,theme:site.theme,status:site.status,flags:subscription?.plan?.limits}} page={home}
+      site={{id,name:site.name,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home}
       schema={site.templates.blocks_schema} emergency={role==="superadmin"} intakes={intakes} />}
     <section className="card admin-versions"><h2>Հրապարակված տարբերակներ</h2>
       {versions.length ? <ul className="admin-items">{versions.map(version=><li key={version.id}>

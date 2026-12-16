@@ -45,6 +45,10 @@ For staff invitations, configure `SITEON_CABINET_INVITE_ORIGIN` and Resend. The 
 
 Site editing uses the template's field definitions in both admin and cabinet. Replace yellow bracketed text before publishing. Managers can prefill supported business details from a registration lead. Image uploads are converted to WebP before being stored. Staff invitations reserve a seat until expiry and grant access only after the matching, verified email account accepts.
 
+Managers and owners can download an Excel template for the page they are editing. Enter content starting on row 3, preview the changes, then confirm to save the draft. Blank cells leave individual fields alone. Filled rows replace the corresponding repeatable list. Upload photos and the business logo in the editor. The site header, favicon and social metadata use the logo from the published version.
+
+Run `node --test lib/editor/workbook.test.mjs lib/turnstile.test.mjs` to check Excel import, hours metadata and Turnstile verification.
+
 ### Notifications
 
 Set the server environment values in .env.example for Telegram, Resend and the scheduled worker. Use a verified Resend sender and the cabinet origin for links in Armenian staff invitation and password reset emails. Configure the Telegram bot webhook at /api/notifications/telegram with TELEGRAM_WEBHOOK_SECRET. Add the bot to the team chat and set its chat ID. Owners connect a private chat from their cabinet with a one-use link.
@@ -53,6 +57,6 @@ Call GET /api/notifications/dispatch every minute using Authorization: Bearer fo
 
 ### Registration and first payment
 
-Publish the approved contract text and an immutable version in /admin/onboarding-settings. Set at least one of the Idram, Telcell or bank transfer instructions there. A team manager or superadmin account must exist to receive build tasks. Customers choose their package after the lead form, accept the current /paymanner version and receive their first invoice instructions and cabinet invitation. Use /admin/billing to confirm the transfer. The first confirmed payment starts the subscription.
+Publish the approved contract text and an immutable version in /admin/onboarding-settings. Set at least one of the Idram, Telcell or bank transfer instructions there. A team manager or superadmin account must exist to receive build tasks. Customers accept the current /paymanner version directly on /start for the 5,000 AMD monthly offer, then receive their first invoice instructions and cabinet invitation. Use /admin/billing to confirm the transfer. The first confirmed payment starts the subscription. The `multi_plans` flag in `private.cabinet_features` controls cabinet plan changes and CRM upgrade hints and is off by default.
 
 Schedule run_siteon_billing as documented in ADMIN.md and keep the notification worker scheduled as well. Queued billing reminders are eligible for Telegram delivery with Resend fallback. Paid or cancelled invoices are checked before delivery.

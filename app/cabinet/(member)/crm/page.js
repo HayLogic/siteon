@@ -9,8 +9,10 @@ export default async function CRM({searchParams}) {
   const {db,workspace,role}=await cabinetWorkspace(q.workspace);
   if (!workspace) return <p>Այս հաշվին աշխատանքային տարածք դեռ կցված չէ։</p>;
   const w=workspace.id;
-  const flags=records(await db.rpc("cabinet_crm_flags",{workspace:w}));
-  if (!flags.crm) return <section className="card"><h1>Հայտեր</h1><p>{upgradeHint}</p></section>;
+  const [flags,multiPlans]=(await Promise.all([
+    db.rpc("cabinet_crm_flags",{workspace:w}),db.rpc("cabinet_multi_plans"),
+  ])).map(records);
+  if (!flags.crm) return <section className="card"><h1>Հայտեր</h1>{multiPlans && <p>{upgradeHint}</p>}</section>;
   const [stages,leads,contacts,stats]=(await Promise.all([
     db.from("pipeline_stages").select("id,name").eq("workspace_id",w).order("order"),
     db.from("leads").select("id,name,phone,stage_id").eq("workspace_id",w).order("created_at",{ascending:false}).limit(500),
@@ -35,14 +37,14 @@ export default async function CRM({searchParams}) {
     </details>
     <Board workspace={w} stages={stages} leads={leads}/>
     <div className="cabinet-stack">
-      <section className="card"><h2>Կոնտակտներ</h2>{flags.crm_contacts ?
+      {(flags.crm_contacts || multiPlans) && <section className="card"><h2>Կոնտակտներ</h2>{flags.crm_contacts ?
         <><ul>{contacts.map(c=><li key={c.id}>{c.name} · {c.phone}</li>)}</ul>
         <form className="cabinet-form" action={action.bind(null,"merge")}><label>Հեռախոս<input name="phone" type="tel" required/></label>
-          <button className="button secondary">Միավորել նույն հեռախոսահամարի գրառումները</button></form></>:<p>{upgradeHint}</p>}</section>
-      <section className="card"><h2>Հայտերն ըստ աղբյուրի</h2>{flags.crm_source_stats ?
-        <ul>{stats.map(s=><li key={s.source}>{sourceLabels[s.source] || s.source} · {s.total}</li>)}</ul>:<p>{upgradeHint}</p>}</section>
-      <section className="card"><h2>CSV արտահանում</h2>{flags.crm_export?
-        <a className="text-link" href={cabinetUrl("/crm/export",w)}>Ներբեռնել հայտերը</a>:<p>{upgradeHint}</p>}</section>
+          <button className="button secondary">Միավորել նույն հեռախոսահամարի գրառումները</button></form></>:<p>{upgradeHint}</p>}</section>}
+      {(flags.crm_source_stats || multiPlans) && <section className="card"><h2>Հայտերն ըստ աղբյուրի</h2>{flags.crm_source_stats ?
+        <ul>{stats.map(s=><li key={s.source}>{sourceLabels[s.source] || s.source} · {s.total}</li>)}</ul>:<p>{upgradeHint}</p>}</section>}
+      {(flags.crm_export || multiPlans) && <section className="card"><h2>CSV արտահանում</h2>{flags.crm_export?
+        <a className="text-link" href={cabinetUrl("/crm/export",w)}>Ներբեռնել հայտերը</a>:<p>{upgradeHint}</p>}</section>}
       {role==="owner" && <section className="card"><h2>Հրավիրել աշխատակցի</h2>
         <p>Փաթեթի օգտատերերի սահմանաչափը՝ {flags.crm_users ?? 0}։</p>
         <form className="cabinet-form" action={action.bind(null,"invite")}><label>Էլ․ փոստ<input name="email" type="email" maxLength={254} required/></label>

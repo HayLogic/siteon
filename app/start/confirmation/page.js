@@ -8,7 +8,7 @@ export default async function Confirmation() {
   const db=notificationDb();
   if (!ticket || !db) redirect("/start");
   const {data}=await db.rpc("onboarding_confirmation",{ticket});
-  if (!data) redirect("/start/package");
+  if (!data) redirect("/start");
   const methods=data.instructions || {};
   return <RouteShell title="Գրանցումը հաստատված է">
     <p>Ստուգեք էլ․ փոստը՝ կաբինետի հրավերն ընդունելու համար։ Մենեջերը կկապվի ձեզ հետ կայքի պատրաստման համար։</p>

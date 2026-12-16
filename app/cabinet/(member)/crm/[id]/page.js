@@ -9,7 +9,9 @@ export default async function Lead({params,searchParams}) {
   const {db,workspace}=await cabinetWorkspace(q.workspace);
   if (!workspace || !uuid.test(id)) notFound();
   const w=workspace.id;
-  const flags=records(await db.rpc("cabinet_crm_flags",{workspace:w}));
+  const [flags,multiPlans]=(await Promise.all([
+    db.rpc("cabinet_crm_flags",{workspace:w}),db.rpc("cabinet_multi_plans"),
+  ])).map(records);
   const lead=records(await db.from("leads").select("id,name,phone,email,source,page,utm,intake,tags")
     .eq("workspace_id",w).eq("id",id).maybeSingle());
   if (!lead || !flags.crm) notFound();
@@ -36,17 +38,17 @@ export default async function Lead({params,searchParams}) {
           <button className="button secondary">Ավելացնել նշումը</button></form></section>
       <section className="card"><h2>Պատմություն</h2><ul>{history.map((h,i)=><li key={i}>{date(h.at,true)} · {h.action==="insert"?"Ստեղծվել է":"Փոփոխվել է"}
         {h.stage_id && " · "+(stages.find(s=>s.id===h.stage_id)?.name||"")}</li>)}</ul></section>
-      <section className="card"><h2>Պիտակներ</h2>{flags.crm_tags?
+      {(flags.crm_tags || multiPlans) && <section className="card"><h2>Պիտակներ</h2>{flags.crm_tags?
         <form className="cabinet-form" action={action.bind(null,"tags")}><label>Պիտակներ՝ բաժանված ստորակետով<input name="text" maxLength={500} defaultValue={lead.tags.join(", ")}/></label>
-          <button className="button secondary">Պահպանել</button></form>:<p>{upgradeHint}</p>}</section>
-      <section className="card"><h2>Հիշեցումներ</h2>{flags.crm_reminders?
+          <button className="button secondary">Պահպանել</button></form>:<p>{upgradeHint}</p>}</section>}
+      {(flags.crm_reminders || multiPlans) && <section className="card"><h2>Հիշեցումներ</h2>{flags.crm_reminders?
         <>{tasks.map(task=><div key={task.id}><p>{task.text} · {date(task.due_at,true)}</p>
           {!task.done && <form action={action.bind(null,"complete")}><input type="hidden" name="task" value={task.id}/><button className="button secondary">Ավարտել</button></form>}</div>)}
         <form className="cabinet-form" action={action.bind(null,"reminder")}>
           <label>Հիշեցում<input name="text" maxLength={500} required/></label>
           <label>Ժամկետ (Երևանի ժամով)<input name="due" type="datetime-local" required/></label>
           <button className="button secondary">Ավելացնել հիշեցում</button>
-        </form></>:<p>{upgradeHint}</p>}</section>
+        </form></>:<p>{upgradeHint}</p>}</section>}
     </div>
   </>;
 }
