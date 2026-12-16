@@ -1,9 +1,9 @@
 "use server";
 import { after } from "next/server";
-import { dispatchNotifications } from "../../lib/notifications/server";
+import { dispatchNotifications,notificationDb } from "../../lib/notifications/server";
 
 import { createClient } from "@supabase/supabase-js";
-import { headers } from "next/headers";
+import { cookies,headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { supabaseConfig } from "../../lib/supabase/config";
 
@@ -31,17 +31,32 @@ export async function submitStart(form) {
 
   if (!config || !serviceKey || !secret || !expectedHost) result("unavailable");
   if (!name || name.length>120 || !/^\+?[0-9 ()-]{7,30}$/.test(phone)
-    || !/^\+?[0-9]{7,15}$/.test(phone.replace(/[ ()-]/g,"")) || email.length>254
+    || !/^\+?[0-9]{7,15}$/.test(phone.replace(/[ ()-]/g,"")) || !email || email.length>254
     || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || field("consent")!=="yes") result("invalid");
   if (!token || token.length>2048) result("captcha");
 
   if (!await verifyTurnstile(token,expectedHost,"siteon_start")) result("captcha");
   const fingerprint = requestFingerprint(await headers());
   const db = createClient(config.url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
-  const {error} = await db.rpc("submit_start_lead",{
+  const {data:ticket,error} = await db.rpc("begin_onboarding",{
     lead_name:name,lead_phone:phone,lead_email:email,tracking,
     details:{plan,industry,instagram,address,consent_at:new Date().toISOString()},fingerprint,
   });
-  if (!error) after(()=>dispatchNotifications());
-  result(error ? (error.code==="PT429"?"limited":"unavailable") : "sent");
+  if (error) result(error.code==="PT429"?"limited":"unavailable");
+  const jar=await cookies();
+  jar.set("siteon_onboarding",ticket,{httpOnly:true,sameSite:"lax",secure:(await headers()).get("x-forwarded-proto")==="https",
+    path:"/start",maxAge:7*86400});
+  after(()=>dispatchNotifications());
+  redirect("/start/package");
+}
+
+export async function finishOnboarding(form) {
+  const db=notificationDb();
+  const ticket=(await cookies()).get("siteon_onboarding")?.value;
+  if (!db || !ticket) redirect("/start");
+  const {error}=await db.rpc("complete_onboarding",{ticket,selected_plan:String(form.get("plan")??""),
+    version:String(form.get("version")??""),agreed:form.get("accepted")==="yes"});
+  if (error) redirect("/start/package?error=1");
+  after(()=>dispatchNotifications());
+  redirect("/start/confirmation");
 }

@@ -5,7 +5,6 @@ import { supabaseConfig } from "../../lib/supabase/config";
 import { submitStart } from "./actions";
 
 const resultMessages = {
-  sent:"Հայտն ուղարկված է։ Մեր թիմը կկապվի ձեզ հետ։",
   invalid:"Ստուգեք ձևի տվյալները և կրկին փորձեք։",
   captcha:"Չհաջողվեց ստուգել հայտը։ Կրկին փորձեք։",
   limited:"Չափազանց շատ հայտեր։ Փորձեք ավելի ուշ։",
@@ -26,8 +25,8 @@ export default async function StartPage({ searchParams }) {
 
   return <RouteShell title={title}>
     {plan && <p><strong>{plan.name}</strong> · {plan.price}</p>}
-    {result && <p role={result==="sent"?"status":"alert"}>{resultMessages[result]}</p>}
-    {enabled && result!=="sent" && <form className="card start-form" action={submitStart}>
+    {result && <p role="alert">{resultMessages[result]}</p>}
+    {enabled && <form className="card start-form" action={submitStart}>
       <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" strategy="afterInteractive" />
       <input type="hidden" name="plan" value={plan?.name || ""}/>
       {["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id"].map(key=>typeof params[key]==="string" &&
@@ -35,7 +34,7 @@ export default async function StartPage({ searchParams }) {
       <label>Բիզնեսի անուն<input name="name" maxLength={120} required autoComplete="organization"/></label>
       <label>Ոլորտ<select name="industry"><option value="">Ընտրել</option>{industries.map(industry=><option key={industry}>{industry}</option>)}</select></label>
       <label>Հեռախոս<input name="phone" type="tel" maxLength={30} required autoComplete="tel"/></label>
-      <label>Էլ․ փոստ<input name="email" type="email" maxLength={254} autoComplete="email"/></label>
+      <label>Էլ․ փոստ<input name="email" type="email" maxLength={254} autoComplete="email" required/></label>
       <label>Instagram<input name="instagram" maxLength={180}/></label>
       <label>Հասցե<input name="address" maxLength={250} autoComplete="street-address"/></label>
       <label className="start-consent"><input type="checkbox" name="consent" value="yes" required/> Համաձայն եմ, որ siteon.am-ը կապվի ինձ հետ այս հայտի վերաբերյալ։</label>

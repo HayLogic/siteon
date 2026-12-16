@@ -30,12 +30,18 @@ Contact analytics allow 20 counted clicks per IP and site in each minute. The ap
 
 Use `/cabinet` with an owner or staff Auth account and a matching workspace membership. The app hostname also supports `/cabinet` beside `/admin`. Keep `SITEON_CABINET_SMS_OTP` unset until Supabase phone auth and an SMS provider are configured.
 
-For staff invitations, configure `SITEON_CABINET_INVITE_ORIGIN`, authorize the exact `/cabinet/accept` redirect in Supabase Auth, configure email delivery, and keep the service role key server-side. The default Supabase invite email's verification link supplies the invite session. New users set their password on the acceptance page.
+For staff invitations, configure `SITEON_CABINET_INVITE_ORIGIN` and Resend. The application sends a verification link and new users set their password on the acceptance page.
 
-Site editing uses the template's field definitions in both admin and cabinet. Replace yellow bracketed text before publishing. Managers can prefill supported business details from a registration lead. Image uploads are converted to WebP before being stored. Staff invitations reserve a seat until expiry and grant access only after the matching, verified email account accepts. Allow the cabinet invite redirect (including its invitation query parameter) in Supabase Auth when configuring email.
+Site editing uses the template's field definitions in both admin and cabinet. Replace yellow bracketed text before publishing. Managers can prefill supported business details from a registration lead. Image uploads are converted to WebP before being stored. Staff invitations reserve a seat until expiry and grant access only after the matching, verified email account accepts.
 
 ### Notifications
 
 Set the server environment values in .env.example for Telegram, Resend and the scheduled worker. Use a verified Resend sender and the cabinet origin for links in Armenian staff invitation and password reset emails. Configure the Telegram bot webhook at /api/notifications/telegram with TELEGRAM_WEBHOOK_SECRET. Add the bot to the team chat and set its chat ID. Owners connect a private chat from their cabinet with a one-use link.
 
 Call GET /api/notifications/dispatch every minute using Authorization: Bearer followed by CRON_SECRET. Lead creation also starts delivery immediately. The worker retries failures and checks for notes or stage changes before delivering one-hour reminders.
+
+### Registration and first payment
+
+Publish the approved contract text and an immutable version in /admin/onboarding-settings. Set at least one of the Idram, Telcell or bank transfer instructions there. A team manager or superadmin account must exist to receive build tasks. Customers choose their package after the lead form, accept the current /paymanner version and receive their first invoice instructions and cabinet invitation. Use /admin/billing to confirm the transfer. The first confirmed payment starts the subscription.
+
+Schedule run_siteon_billing as documented in ADMIN.md and keep the notification worker scheduled as well. Queued billing reminders are eligible for Telegram delivery with Resend fallback. Paid or cancelled invoices are checked before delivery.
