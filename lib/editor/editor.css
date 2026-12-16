@@ -1,0 +1,30 @@
+.site-editor{margin-block:16px;min-width:0}
+.editor-toolbar,.editor-inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.editor-toolbar{padding:10px 0;position:sticky;top:0;background:var(--pale);z-index:2}
+.editor-toolbar [role=status]{font-weight:800;color:var(--purple)}
+.editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;margin-top:12px;align-items:start}
+.editor-panels,.editor-fields,.editor-rows,.editor-row-fields{display:grid;gap:8px;min-width:0}
+.editor-fields,.editor-rows{margin-top:10px}
+.editor-field{display:grid;gap:4px;min-width:0;margin:0}
+fieldset.editor-field,.editor-hours,.editor-row{padding:9px;border:1px solid var(--line);border-radius:10px;min-width:0;margin:0}
+.editor-hours{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.editor-hours small{grid-column:1/-1}
+.editor-field label,.editor-field legend{font-weight:700}
+.site-editor :is(input:not([type=checkbox]),textarea,select){min-width:0;width:100%;min-height:44px;font:inherit;border:1px solid #b7aacb;border-radius:9px;padding:6px 8px;color:var(--ink);background:#fff}
+.site-editor :is(input,textarea).editor-placeholder,.site-editor mark{background:#ffec99;color:#3d2d00}
+.editor-toggle{display:flex;align-items:center;gap:6px;min-height:44px}
+.site-editor .editor-toggle input{appearance:auto;width:18px;min-height:18px;padding:0;margin:0}
+.editor-photo{display:flex;align-items:center;gap:8px}
+.editor-photo img{border-radius:6px;object-fit:cover}
+.editor-drop{border:1px dashed #836ebb;border-radius:8px;padding:6px}
+.editor-preview{min-width:0}
+.editor-preview-scroll{overflow:auto;max-width:100%;margin-top:10px}
+.editor-viewport{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:auto}
+.editor-viewport[data-device=phone]{width:min(360px,100%)}
+.editor-viewport[data-device=desktop]{min-width:720px}
+.editor-viewport .tenant{min-height:0}
+.editor-emergency{margin-top:12px}
+.site-editor :is(button,summary){min-height:44px}
+.site-editor button:disabled{opacity:.6}
+.site-editor [role=alert]{color:#9d1636}
+@media(max-width:850px){.editor-grid{grid-template-columns:minmax(0,1fr)}}

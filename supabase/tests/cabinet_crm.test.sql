@@ -1,12 +1,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(9);
+select plan(12);
 
 insert into auth.users(id,email) values
  ('39000000-0000-4000-8000-000000000001','cabinet-crm-a@example.invalid'),
  ('39000000-0000-4000-8000-000000000002','cabinet-crm-b@example.invalid'),
  ('39000000-0000-4000-8000-000000000003','cabinet-crm-staff@example.invalid');
+update auth.users set email_confirmed_at=now() where id='39000000-0000-4000-8000-000000000003';
 insert into public.users(id,name,role) values
  ('39000000-0000-4000-8000-000000000001','TEST CRM A','owner'),
  ('39000000-0000-4000-8000-000000000002','TEST CRM B','owner');
@@ -38,8 +39,12 @@ select cabinet_lead_action('10000000-0000-4000-8000-000000000002',:'lead_b','tag
 select is((select tags from leads where id=:'lead_b'),array['important'],'Business can tag leads');
 select cabinet_merge_contacts('10000000-0000-4000-8000-000000000002','+374 99910002');
 select is((select count(*)::int from contacts where phone='+37499910002'),1,'Matching leads can be merged into a contact');
-select ok(cabinet_invite_staff('10000000-0000-4000-8000-000000000002','cabinet-crm-staff@example.invalid'),'Business can invite an existing Auth account');
+select cabinet_invite_staff('10000000-0000-4000-8000-000000000002','cabinet-crm-staff@example.invalid')->>'invite' as invite \gset
+select ok(:'invite' is not null,'Business can reserve an invitation');
+select throws_ok(format('select cabinet_accept_staff_invite(%L)',:'invite'),'42501',null,'Only the invited account can accept');
 set local request.jwt.claims='{"sub":"39000000-0000-4000-8000-000000000003","aal":"aal1"}';
+select is((select count(*)::int from leads where name like 'TEST CRM % lead'),0,'Existing account gets no workspace access before acceptance');
+select is(cabinet_accept_staff_invite(:'invite'),'10000000-0000-4000-8000-000000000002'::uuid,'Recipient accepts the invite');
 select is((select name from leads where name like 'TEST CRM % lead'),'TEST CRM B lead','Invited staff reads only their workspace');
 select * from finish();
 rollback;

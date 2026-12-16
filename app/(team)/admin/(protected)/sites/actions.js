@@ -20,21 +20,10 @@ export async function createSite(client, form) {
   redirect(`/admin/sites/${data}`);
 }
 
-export async function saveDraft(site, page, revision, blocks) {
-  const { db } = await requireAdmin();
-  if (!uuid.test(site) || !uuid.test(page) || !Number.isInteger(revision) || !Array.isArray(blocks)) {
-    return { error: "invalid" };
-  }
-  const { error } = await db.rpc("save_site_page", { site, page, expected_revision: revision, content: blocks });
-  if (error) return { error: error.code === "40001" ? "stale" : "invalid" };
-  return { revision: revision + 1 };
-}
-
 export async function changeSite(site, action, form) {
   const { db } = await requireAdmin();
   if (!uuid.test(site)) redirect("/admin/sites");
   let result;
-  if (action === "publish") result = await db.rpc("publish_client_site", { site });
   if (action === "suspend" || action === "unsuspend") {
     result = await db.rpc("set_site_suspension", { site, suspended: action === "suspend" });
   }
@@ -43,5 +32,7 @@ export async function changeSite(site, action, form) {
   }
   if (!result?.error && result && action !== "restore") revalidateTag("tenant:" + site, { expire: 0 });
   revalidatePath("/admin/sites");
-  redirect(`/admin/sites/${site}?result=${result && !result.error ? "saved" : "error"}`);
+  const saved = result && !result.error;
+  const restored = saved && action === "restore" ? "&restored=" + crypto.randomUUID() : "";
+  redirect(`/admin/sites/${site}?result=${saved ? "saved" : "error"}${restored}`);
 }
