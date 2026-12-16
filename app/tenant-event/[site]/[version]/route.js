@@ -9,12 +9,12 @@ import { requestFingerprint, utmKeys, verifyTurnstile } from "../../../../lib/tu
 
 const contactEvents = ["call","whatsapp","viber","telegram"];
 
-function contactFingerprint(headers, key) {
+function eventFingerprint(headers, key, namespace) {
   const header = process.env.VERCEL === "1" ? "x-vercel-forwarded-for" : "x-forwarded-for";
   const ip = headers.get(header)?.split(",").at(-1)?.trim() || "";
   const version = isIP(ip);
   const source = version === 6 ? new URL(`http://[${ip}]`).hostname : version === 4 ? ip : "unknown";
-  return createHmac("sha256", key).update("tenant-contact:" + source).digest("hex");
+  return createHmac("sha256", key).update(namespace + ":" + source).digest("hex");
 }
 
 export async function POST(request,{params}) {
@@ -36,9 +36,17 @@ export async function POST(request,{params}) {
   } catch { return result(400,"invalid"); }
   if (!payload || typeof payload!=="object") return result(400,"invalid");
   const db=createClient(config.url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  if (payload.event==="view") {
+    if (typeof payload.slug!=="string" || payload.slug.length>300 || !["hy","ru","en"].includes(payload.locale))
+      return result(400,"invalid");
+    const {error}=await db.rpc("track_tenant_view",{tenant:site,revision:version,slug:payload.slug,locale:payload.locale,
+      fingerprint:eventFingerprint(request.headers,key,"tenant-view")});
+    if (error?.code==="PT429") return result(429,"limited");
+    return error ? result(400,"invalid") : new Response(null,{status:204});
+  }
   if (contactEvents.includes(payload.event)) {
     const {error}=await db.rpc("track_tenant_contact",{tenant:site,revision:version,event:payload.event,
-      fingerprint:contactFingerprint(request.headers,key)});
+      fingerprint:eventFingerprint(request.headers,key,"tenant-contact")});
     if (error?.code==="PT429") return Response.json({message:"limited"},{status:429,
       headers:{"Cache-Control":"no-store","Retry-After":"60"}});
     return error ? result(400,"invalid") : new Response(null,{status:204});

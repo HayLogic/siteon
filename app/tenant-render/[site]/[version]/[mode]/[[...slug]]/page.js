@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { TenantSite } from "../../../../../../lib/tenant/blocks";
+import { TenantPageView } from "../../../../../../lib/tenant/interaction";
 import { findPage, readPublished } from "../../../../../../lib/tenant/published";
 
 import { pageSeo, serializeSchema, structuredData } from "../../../../../../lib/tenant/seo";
@@ -23,7 +24,7 @@ export async function generateMetadata({params}) {
 
 export default async function PublicTenant({params}) {
   const {site,page}=await pageData(params);
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} booking={{
+  return <><TenantPageView slug={page.slug} locale={page.locale || "hy"}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} booking={{
     slug:page.slug,locale:page.locale || "hy",
     siteKey:process.env.TURNSTILE_SECRET_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY
       ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined,

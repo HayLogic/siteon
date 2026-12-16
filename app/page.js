@@ -71,7 +71,7 @@ export default function Home() {
       <section className="section wrap steps" id="steps"><h2>{c.headings[3]}</h2><ol className="grid four">{c.steps.map(([title,body],i)=><li key={title}><span className="step-number">{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol><Start>{c.cta["Primary button"]}</Start></section>
       <section className="section tinted" id="pricing"><div className="wrap">
         <article className="card offer-card">
-          <h2>{offer.title}</h2><p className="offer-price">{offer.price}</p><p>{offer.subline}</p>
+          <h2>{offer.title}</h2><p>{offer.setup}</p><p className="offer-price">{offer.price}</p><p>{offer.subline}</p>
           <ul className="checked">{offer.includes.map(item=><li key={item}><Check size={16}/>{item}</li>)}</ul>
           <Start>{offer.button}</Start>
         </article>

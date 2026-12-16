@@ -38,6 +38,7 @@ export default async function Home({searchParams}) {
       <p>Հաջորդ վճարումը՝ {date(subscription?.next_charge_at)}</p>
       <a className="text-link" href={cabinetUrl("/billing",workspace.id)}>Վճարումներ և պայմանագիր →</a>
       <a className="text-link" href={cabinetUrl("/crm",workspace.id)}>Դիտել հայտերը →</a>
+      <a className="text-link" href={cabinetUrl("/reports",workspace.id,site?.id)}>Հաշվետվություններ →</a>
       {site && role==="owner" && <a className="text-link" href={cabinetUrl("/editor",workspace.id,site.id)}>Խմբագրել կայքը →</a>}
     </section>
   </>;

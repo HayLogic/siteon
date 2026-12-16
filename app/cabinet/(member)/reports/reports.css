@@ -1,0 +1,9 @@
+.report{min-width:0}
+.report-comparisons,.report-pages{display:grid;gap:12px;list-style:none;padding:0;margin:12px 0 20px}
+.report-bar{display:grid;grid-template-columns:minmax(85px,max-content) minmax(30px,1fr) minmax(2ch,max-content);gap:8px;align-items:center;font-size:13px}
+.report-bar meter{width:100%;height:12px;appearance:none}
+.report-bar meter::-webkit-meter-bar{background:#eee8ff;border:0}
+.report-bar meter::-webkit-meter-optimum-value{background:#603de9}
+.report-bar + .report-bar meter::-webkit-meter-optimum-value{background:#8a77b9}
+.report-pages li{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+.cabinet-links a[aria-current=page]{border-color:#603de9}
