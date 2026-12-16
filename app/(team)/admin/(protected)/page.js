@@ -14,6 +14,7 @@ export default async function AdminHome({searchParams}) {
 
   return <>
     <h1>Կառավարման վահանակ</h1>
+    <a className="text-link" href="/admin/onboarding-settings">Գրանցման կարգավորումներ →</a>
     <a className="text-link" href={includeTest?"/admin":"/admin?test=1"}>{includeTest?"Թաքցնել փորձնական տվյալները":"Ցուցադրել փորձնական տվյալները"}</a>
     <dl className="admin-metrics">{[
       ["Ամսական պարբերական եկամուտ",amd(metrics.mrr)],
