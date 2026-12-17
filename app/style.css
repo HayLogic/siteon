@@ -95,3 +95,26 @@ h1 em{font-style:normal;color:var(--purple);display:block}
 .start-form .primary{border:0}
 .offer-summary{margin-block:16px}
 .offer-summary h2{font-size:clamp(20px,4vw,28px);margin-bottom:8px}
+.mobile-start{display:none}
+@media(max-width:760px){
+  .mobile-start{display:block;height:calc(66px + env(safe-area-inset-bottom))}
+  .mobile-start-bar{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;padding:8px 18px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+}
+@media(max-width:500px){
+  .header-inner,.header-actions{gap:8px}
+  .header .button{padding-inline:10px}
+  .hero .microcopy{margin-top:8px}
+}
+@media(max-width:500px){
+  .header .brand{font-size:24px}
+  .header .brand-mark{display:none}
+  .header .button{font-size:12px;gap:6px;padding-inline:8px}
+  .hero-inner{padding-top:22px}
+  .hero .badge{margin-bottom:12px}
+  .hero h1{font-size:clamp(29px,8vw,38px)}
+  .hero .lead{font-size:15px;line-height:1.5;margin-top:12px}
+  .hero .price,.hero .hero-buttons{margin-top:12px}
+  .hero .hero-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hero .hero-buttons .button{white-space:normal;text-align:center;font-size:12px;gap:5px;padding-inline:7px}
+  .hero .hero-buttons svg{flex:none}
+}
