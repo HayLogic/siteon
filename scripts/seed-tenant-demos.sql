@@ -8,8 +8,8 @@ on conflict (subdomain) do nothing;
 
 insert into public.site_versions(workspace_id,site_id,snapshot)
 select s.workspace_id,s.id,jsonb_build_object('theme',t.theme_defaults,'pages',
-  jsonb_build_array(jsonb_build_object('title',s.name,'slug','','locale','hy',
-    'seo',jsonb_build_object('description','Փորձնական կայք · '||t.name),'blocks',t.blocks_schema)))
+  private.split_tenant_pages(s.id,jsonb_build_array(jsonb_build_object('title',s.name,'slug','','locale','hy',
+    'seo',jsonb_build_object('description','Փորձնական կայք · '||t.name),'blocks',t.blocks_schema))))
 from public.sites s join public.templates t on t.id=s.template_id
 join public.workspaces w on w.id=s.workspace_id
 where w.id='10000000-0000-4000-8000-000000000002' and w.is_test

@@ -38,3 +38,9 @@
 .tenant-rich{white-space:pre-line;margin-block:8px}
 .tenant-hours{white-space:pre-wrap;overflow-wrap:anywhere}
 .tenant mark{background:#ffec99;color:#3d2d00}
+.tenant-brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tenant-navigation{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.tenant-navigation a{padding-block:8px}
+.tenant-navigation a[aria-current=page]{font-weight:800;text-decoration:underline;text-underline-offset:.3em}
+.tenant-booking-band{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tenant-highlight{padding-block:12px;border-bottom:1px solid #ddd}

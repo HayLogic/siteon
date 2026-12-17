@@ -66,3 +66,9 @@ Schedule run_siteon_billing as documented in ADMIN.md and keep the notification 
 Schedule `select public.run_siteon_monthly_reports();` in Supabase with a trusted database role at 00:05 Asia/Yerevan daily (`5 20 * * *` in a UTC scheduler, or `5 0 * * *` in a Yerevan scheduler). The function generates reports only when the effective date is the first of the month. If a scheduled run is missed, pass that first-of-month date explicitly (for example, `select public.run_siteon_monthly_reports(date '2026-12-01');`). Retries reuse the same report and notification job. Keep `/api/notifications/dispatch` scheduled to deliver the summary to the workspace's connected Telegram chat or by Resend email. Test and internal workspaces do not receive report messages.
 
 Visits count cookie-free page loads, including repeat visits. Top pages use tracked page views, and lead source totals include only records attributed to the site. Reports mark months as partial until page-view tracking has been observed by the start of that month. Earlier hit counts and top pages cannot be reconstructed from missing data.
+
+### Four-page tenant sites
+
+Templates create Home, Services, About and Contact. Edit services on the Services tab and the business details and hours on Contact. The home teasers and tenant footer reuse those fields. Use the SEO panel on each tab to override the generated title and description. The Excel download groups sheets by page and imports changes across the site as one draft save.
+
+Migration `20261214001700` moves blocks from existing home pages into their corresponding draft and published pages while retaining original content and custom routes. Existing page metadata stays with its original route. A distinct old map address stays in its map block for reference. The contact address is used for the public map. A site can publish only after bracketed placeholders are cleared across its pages.
