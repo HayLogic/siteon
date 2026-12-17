@@ -13,7 +13,7 @@ export default async function Site({ params, searchParams }) {
   const site = records(await db.from("sites").select("*,templates(name,blocks_schema)").eq("id",id).maybeSingle());
   if (!site) notFound();
   const [pages,versions,intakes,subscription] = (await Promise.all([
-    db.from("pages").select("id,slug,title,blocks,revision").eq("site_id",id).order("order"),
+    db.from("pages").select("id,slug,locale,title,seo,blocks,revision").eq("site_id",id).order("order").order("id"),
     db.from("site_versions").select("id,created_at").eq("site_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(10),
     db.from("leads").select("id,name,phone,email,intake,workspaces!inner(is_internal)")
       .eq("source","form").eq("workspaces.is_internal",true).order("created_at",{ascending:false}).limit(30),
@@ -31,10 +31,8 @@ export default async function Site({ params, searchParams }) {
     <div className="admin-inline">
       <form action={changeSite.bind(null,id,site.status==="suspended"?"unsuspend":"suspend")}><button className="button secondary">{site.status==="suspended"?"Վերագործարկել":"Կասեցնել"}</button></form>
     </div>
-    {pages.length > 1 && <nav aria-label="Էջեր" className="admin-inline">{pages.map(p=><a key={p.id}
-      className="button secondary" href={`/admin/sites/${id}?page=${p.id}`}>{p.title}</a>)}</nav>}
     {home && <SiteEditor key={home.id+`:${restored||""}`} scope="admin"
-      site={{id,name:site.name,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home}
+      site={{id,name:site.name,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}
       schema={site.templates.blocks_schema} emergency={role==="superadmin"} intakes={intakes} />}
     <section className="card admin-versions"><h2>Հրապարակված տարբերակներ</h2>
       {versions.length ? <ul className="admin-items">{versions.map(version=><li key={version.id}>

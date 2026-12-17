@@ -28,6 +28,7 @@ export default async function StartPage({ searchParams }) {
   return <RouteShell title={title}>
     <section className="card offer-summary">
       <h2>{c.offer.title}</h2>
+      <p>{c.offer.setup}</p>
       <p><strong>{offer ? Number(offer.price).toLocaleString("en-US")+" ֏ / ամիս" : c.offer.price}</strong> · {c.offer.subline}</p>
     </section>
     {result && <p role="alert">{resultMessages[result]}</p>}
