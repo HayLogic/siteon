@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { notificationDb } from "../../../lib/notifications/server";
+import { walletInstructions } from "../../../lib/payment-methods";
+import CopyAccount from "./copy-account";
 import RouteShell from "../../route-shell";
 
 export default async function Confirmation() {
@@ -15,8 +17,9 @@ export default async function Confirmation() {
     {data.status==="paid"?<p>Առաջին վճարումը հաստատված է։</p>:<section className="card start-form">
       <h2>Առաջին վճարում</h2><p>Վճարման ենթակա գումարը՝ {data.amount} ֏։</p>
       <p>Վճարման կոդը՝ <strong>{data.payment}</strong></p>
-      {methods.idram && <a className="text-link" href={methods.idram}>Վճարել Idram-ով →</a>}
-      {methods.telcell && <a className="text-link" href={methods.telcell}>Վճարել Telcell-ով →</a>}
+      {walletInstructions(methods).map(({label,kind,value})=>kind==="link"
+        ? <a key={label} className="button secondary" href={value}>Վճարել {label}-ով →</a>
+        : <CopyAccount key={label} label={label} value={value}/>)}
       {methods.bank_transfer && <div><strong>Բանկային փոխանցում</strong><p style={{whiteSpace:"pre-wrap"}}>{methods.bank_transfer}</p></div>}
       <p>Օգտագործեք վճարման կոդը որպես հղում, որպեսզի թիմը կարողանա հաստատել վճարումը։</p>
     </section>}
