@@ -8,5 +8,5 @@ These files are used on fictional, clearly labeled Siteon demos. People in the p
 | `beauty/care.webp` | cottonbro studio | [Pexels 3993449](https://www.pexels.com/photo/person-washing-woman-s-hair-3993449/) |
 | `beauty/manicure.webp` | cottonbro studio | [Pexels 3997379](https://www.pexels.com/photo/client-in-a-beauty-salon-3997379/) |
 | `beauty/styling.webp` | Engin Akyurt | [Pexels 3065209](https://www.pexels.com/photo/photo-of-person-s-hairstyle-3065209/) |
-| `beauty/about.webp` | Polina Tankilevitch | [Pexels 3736398](https://www.pexels.com/photo/beauty-products-in-salon-3736398/) |
+| `beauty/about-warm.webp` | Polina Tankilevitch | [Pexels 3738339](https://www.pexels.com/photo/selective-focus-photo-of-person-ironing-a-woman-s-hair-3738339/) |
 | `beauty/gallery-nails.webp` | Valeria Boltneva | [Pexels 939836](https://www.pexels.com/photo/pink-manicure-939836/) |
