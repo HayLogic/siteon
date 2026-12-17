@@ -1,11 +1,11 @@
 import {
   ArrowDown, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, CircleHelp,
-  Clock3, GraduationCap, Headphones, LayoutTemplate, MapPin, Menu,
-  MessageCircle, MousePointer2, Search, ShieldCheck, Sparkles, Utensils, Wrench,
+  ChartColumn, Clock3, GraduationCap, MapPin, Menu,
+  MessageCircle, PanelsTopLeft, Search, Send, ShieldCheck, Sparkles, Users, Utensils, Wrench,
 } from "lucide-react";
 import c from "./copy.json";
 
-const features = [LayoutTemplate, MapPin, MessageCircle, MousePointer2, ShieldCheck, Headphones];
+const features = [MapPin, Sparkles, Send, Users, PanelsTopLeft, ChartColumn];
 const examples = [Sparkles, CircleHelp, Utensils, Wrench, GraduationCap];
 const links = [
   ["#features", c.headings[2]],
@@ -67,7 +67,7 @@ export default function Home() {
         <div className="grid two">{c.problemCards.map(([title,body],i)=>{const Icon=[Search,MapPin][i];return <article className="card" key={title}><span className={`icon icon-${i}`}><Icon size={22}/></span><h3>{title}</h3><p>{body}</p></article>})}</div>
         <p className="section-note">{c.problem["Bottom line"]}</p>
       </section>
-      <section className="section tinted" id="features"><div className="wrap"><h2>{c.headings[2]}</h2><div className="grid three">{c.features.map(([title,body],i)=>{const Icon=features[i];return <article className="card" key={title}><span className={`icon icon-${i%3}`}><Icon size={22}/></span><h3>{title}</h3><p>{body}</p></article>})}</div></div></section>
+      <section className="section tinted" id="features"><div className="wrap"><h2>{c.headings[2]}</h2><div className="grid three feature-grid">{c.features.map(([title,body],i)=>{const Icon=features[i];return <article className="card" key={title}><span className={`icon icon-${i%3}`}><Icon size={22}/></span><h3>{title}</h3><p>{body}</p></article>})}</div></div></section>
       <section className="section wrap steps" id="steps"><h2>{c.headings[3]}</h2><ol className="grid four">{c.steps.map(([title,body],i)=><li key={title}><span className="step-number">{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol><Start/></section>
       <section className="section tinted" id="pricing"><div className="wrap">
         <article className="card offer-card">
