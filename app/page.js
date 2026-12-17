@@ -54,7 +54,7 @@ export default function Home() {
       <section className="hero"><div className="wrap hero-inner">
         <div className="hero-copy"><div className="badge"><Sparkles size={15}/>{hero.Badge}</div>
           <h1>Ունե՞ք բիզնես, բայց <em>չունե՞ք կայք։</em></h1>
-          <p className="lead">{hero.Subtitle}</p><div className="price"><span>{hero["Price tag"].split(" · ")[0]}</span>{" · "}{hero["Price tag"].split(" · ")[1]}</div>
+          <p className="lead">{hero.Subtitle}</p><div className="price"><span>{hero["Price tag"]}</span></div>
           <div className="hero-buttons"><Start/><a className="button secondary" href="#examples">{hero["Secondary button"]}<ArrowDown size={17}/></a></div>
           <p className="microcopy">{hero["Small text under buttons"]}</p>
         </div>
@@ -68,7 +68,7 @@ export default function Home() {
         <p className="section-note">{c.problem["Bottom line"]}</p>
       </section>
       <section className="section tinted" id="features"><div className="wrap"><h2>{c.headings[2]}</h2><div className="grid three">{c.features.map(([title,body],i)=>{const Icon=features[i];return <article className="card" key={title}><span className={`icon icon-${i%3}`}><Icon size={22}/></span><h3>{title}</h3><p>{body}</p></article>})}</div></div></section>
-      <section className="section wrap steps" id="steps"><h2>{c.headings[3]}</h2><ol className="grid four">{c.steps.map(([title,body],i)=><li key={title}><span className="step-number">{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol><Start>{c.cta["Primary button"]}</Start></section>
+      <section className="section wrap steps" id="steps"><h2>{c.headings[3]}</h2><ol className="grid four">{c.steps.map(([title,body],i)=><li key={title}><span className="step-number">{i+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol><Start/></section>
       <section className="section tinted" id="pricing"><div className="wrap">
         <article className="card offer-card">
           <h2>{offer.title}</h2><p>{offer.setup}</p><p className="offer-price">{offer.price}</p><p>{offer.subline}</p>
@@ -85,8 +85,9 @@ export default function Home() {
       <section className="section wrap" id="comparison"><h2>{c.headings[7]}</h2><div className="table-scroll" tabIndex={0} aria-label={c.headings[7]}><table><thead><tr><td/>{c.columns.map(col=><th scope="col" key={col}>{col}</th>)}</tr></thead><tbody>{c.table.map(([label,...values])=><tr key={label}><th scope="row">{label}</th>{values.map((v,i)=><td key={i}>{v}</td>)}</tr>)}</tbody></table></div><p className="section-note">{c.comparison["Note under table"]}</p></section>
       <Testimonials/>
       <section className="section tinted" id="faq"><div className="wrap narrow"><h2>{c.headings[9]}</h2><div className="faqs">{c.faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={19}/></summary><p>{a}</p></details>)}</div><a className="text-link" href="/faq">{c.faqCopy.Link}</a></div></section>
-      <section className="section wrap"><div className="final-cta"><h2>{c.cta.H2}</h2><p>{c.cta.Subtitle}</p><div className="hero-buttons"><Start>{c.cta["Primary button"]}</Start><a className="button secondary" href={process.env.NEXT_PUBLIC_WHATSAPP_URL || "/start?contact=whatsapp"}><MessageCircle size={17}/>{c.cta["Secondary button"]}</a></div></div></section>
+      <section className="section wrap"><div className="final-cta"><h2>{c.cta.H2}</h2><p>{c.cta.Subtitle}</p><div className="hero-buttons"><Start/><a className="button secondary" href={process.env.NEXT_PUBLIC_WHATSAPP_URL || "/start?contact=whatsapp"}><MessageCircle size={17}/>{c.cta["Secondary button"]}</a></div></div></section>
     </main>
     <footer className="wrap footer"><Brand/><nav aria-label="Ստորին ընտրացանկ">{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><span>© {new Date().getFullYear()} siteon.am</span></footer>
+    <div className="mobile-start"><div className="mobile-start-bar"><Start/></div></div>
   </>;
 }

@@ -27,6 +27,6 @@ export default async function Example({ params }) {
     <p>{body}</p>
     {index === 0 && <div className="mini-hero"><strong>FORMA</strong></div>}
     <div className="grid three">{blocks[index].map(block => <article className="card" key={block}><h3>{block}</h3></article>)}</div>
-    <a className="text-link" href="/start">{c.hero["Primary button"]} →</a>
+    <a className="text-link" href="/start">{c.cta["Primary button"]} →</a>
   </RouteShell>;
 }
