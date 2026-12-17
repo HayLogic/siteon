@@ -1,11 +1,11 @@
+import { cookies } from "next/headers";
 import { requireAdmin } from "../../../../lib/admin";
 import { amd,records } from "../../../../lib/admin-format";
 import { InvoiceCards } from "./billing/invoices";
 
-export default async function AdminHome({searchParams}) {
+export default async function AdminHome() {
   const {db} = await requireAdmin();
-  const {test} = await searchParams;
-  const includeTest = test==="1";
+  const includeTest=(await cookies()).get("siteon_admin_test")?.value==="1";
   let unpaid = db.from("payments").select("id,workspace_id,amount,status,due_at,workspaces!inner(name,is_internal,is_test)")
     .eq("status","pending").eq("workspaces.is_internal",false).order("due_at").limit(20);
   if (!includeTest) unpaid = unpaid.eq("workspaces.is_test",false);
@@ -14,8 +14,6 @@ export default async function AdminHome({searchParams}) {
 
   return <>
     <h1>Կառավարման վահանակ</h1>
-    <a className="text-link" href="/admin/onboarding-settings">Գրանցման կարգավորումներ →</a>
-    <a className="text-link" href={includeTest?"/admin":"/admin?test=1"}>{includeTest?"Թաքցնել փորձնական տվյալները":"Ցուցադրել փորձնական տվյալները"}</a>
     <dl className="admin-metrics">{[
       ["Ամսական պարբերական եկամուտ",amd(metrics.mrr)],
       ["Ակտիվ հաճախորդներ",metrics.active],

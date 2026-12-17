@@ -21,3 +21,25 @@ Check submitted leads and campaign parameters in `/admin/sales`. For local brows
 Schedule `select public.run_siteon_billing();` daily in the Supabase database scheduler using a trusted database role. Dates default to Asia/Yerevan. The job is idempotent, generates charge records and queues reminder rows on days 1, 3 and 7, suspends on day 14, and records the earliest retention review date 90 days after suspension. Scheduled charges stop at a recorded contract end date. The job does not purge customer data or deliver reminders. Invoices can be reconciled manually in `/admin/billing` using the payment method and transaction reference. There is no payment processor or card field.
 
 The dashboard excludes marked test businesses by default. Select the test-data link to include local fixtures. To test support view, give an Auth user an owner or staff profile and membership in a test workspace, then choose that account on the client page as a verified superadmin. Support uses the original authenticated session for attribution while database access is restricted to the selected client. The view is read-only, expires after 30 minutes and can be ended from its banner. It does not create a customer login token or require the client cabinet.
+
+## Admin navigation audit
+
+| Route | Visible entry point |
+| --- | --- |
+| `/admin` | Վահանակ and the admin logo |
+| `/admin/clients` | Հաճախորդներ |
+| `/admin/clients/[id]` | Client name in Հաճախորդներ |
+| `/admin/sites` | Կայքեր |
+| `/admin/sites/[id]` | Site name in Կայքեր or on the client record |
+| `/admin/tasks` | Առաջադրանքներ |
+| `/admin/sales` | Վաճառք |
+| `/admin/billing` | Վճարումներ or the dashboard's unpaid invoices section |
+| `/admin/settings` | Կարգավորումներ |
+| `/admin/onboarding-settings` | Պայմանագիր և վճարման եղանակներ in Կարգավորումներ |
+| `/admin/settings/test-data` | Փորձնական տվյալներ in Կարգավորումներ |
+| `/admin/settings/telegram` | Telegram ծանուցումներ in Կարգավորումներ for superadmins |
+| `/admin/login` | Թիմի մուտք in the public homepage footer, or sign-out |
+| `/admin/verify` | Sign-in form submits to the two-step verification flow |
+| `/admin/support` | Support action on a client record for superadmins |
+
+The test-data setting is stored in the current browser and controls the dashboard. The Telegram card reports whether the bot answers Telegram's identity check and whether the team chat is configured. Either wallet field accepts an HTTPS link or an account ID with up to 60 letters, digits, spaces or dashes. To publish a new contract, enter both its version and text. Leave both contract fields blank to update payment settings alone.
