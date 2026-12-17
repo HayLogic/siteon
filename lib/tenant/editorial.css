@@ -8,6 +8,11 @@
   background:var(--paper);font-family:"Manrope Variable","Noto Sans Armenian",sans-serif;
   font-size:16px;line-height:1.7;
 }
+.tenant[data-editorial=true][data-theme=dental]{--paper:#f7f9fb;--surface:#edf2f6;--primary:#1f3a5f;--band:#cfe0ee}
+.tenant[data-editorial=true][data-theme=restaurant]{--paper:#f6efe6;--surface:#efe3d3;--primary:#5a1f2b;--band:#d9b8a0}
+.tenant[data-editorial=true][data-theme=auto]{--paper:#f3f4f5;--surface:#e6e8ea;--primary:#2b2f33;--band:#e2702a;--band-text:#15181a}
+.tenant[data-editorial=true][data-theme=education]{--paper:#fff;--surface:#f4f6f8;--primary:#1e4d57;--band:#f3e3a8}
+.tenant[data-editorial=true] .tenant-booking-band :is(h2,p,small){color:var(--band-text,var(--primary))}
 .tenant[data-editorial=true] :is(h1,h2,h3){font-weight:400;letter-spacing:normal;line-height:1.18}
 .tenant[data-editorial=true] h1{font-size:clamp(38px,10cqw,44px)}
 .tenant[data-editorial=true] h2{font-size:clamp(32px,8cqw,40px)}
@@ -35,7 +40,7 @@
 .tenant[data-editorial=true] .tenant-hero-image::after{background:linear-gradient(90deg,#101510db,#101510b8),linear-gradient(0deg,#10151099,transparent)}
 .tenant[data-editorial=true] .tenant-title-accent{display:block;font-weight:300;color:var(--primary)}
 .tenant[data-editorial=true] .tenant-hero-image .tenant-title-accent{color:#e7e7c8}
-.tenant[data-editorial=true] .tenant-eyebrow{font-size:11px;line-height:1.55;letter-spacing:.14em;font-weight:800;margin:0 0 14px;text-transform:uppercase}
+.tenant[data-editorial=true] .tenant-eyebrow{font-size:11px;line-height:1.55;letter-spacing:.14em;font-weight:800;margin:0 0 14px}
 .tenant[data-editorial=true] .tenant-page-heading{
   border:0;border-radius:0;padding:56px 0 30px;background:transparent;border-bottom:1px solid color-mix(in srgb,var(--primary) 25%,transparent);
 }
@@ -94,7 +99,7 @@
   .tenant[data-editorial=true] h1{font-size:clamp(56px,6cqw,72px)}
   .tenant[data-editorial=true] h2{font-size:clamp(40px,4cqw,52px)}
   .tenant[data-editorial=true] .tenant-brand{
-    display:grid;grid-template-columns:1fr auto 1fr;justify-items:start;
+    display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);justify-items:start;
     padding-inline:max(var(--gutter),calc((100% - 1200px)/2));
   }
   .tenant[data-editorial=true] .tenant-brand>.tenant-navigation{display:flex}

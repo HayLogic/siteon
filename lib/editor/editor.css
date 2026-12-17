@@ -35,3 +35,4 @@ fieldset.editor-field,.editor-row{padding:9px;border:1px solid var(--line);borde
 .editor-import-value{white-space:pre-wrap}
 .editor-page-tabs{margin-bottom:12px}
 .editor-page-tabs [aria-current=page]{border-color:var(--purple);color:var(--purple)}
+.editor-viewport[data-device=desktop]:has(.tenant[data-editorial=true]){min-width:1024px}
