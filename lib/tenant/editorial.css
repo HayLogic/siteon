@@ -1,0 +1,141 @@
+@import "@fontsource-variable/noto-serif-armenian/wght.css";
+
+.tenant[data-editorial=true]{
+  --paper:#f5f1ea;--surface:#eee7dc;--primary:#2f4a3a;--band:#b9c5b2;
+  --accent:var(--text);--soft:var(--surface);--text:var(--primary);--on-primary:var(--paper);
+  --heading:"Noto Serif Armenian Variable",Georgia,serif;
+  --section-gap:64px;--gutter:20px;
+  background:var(--paper);font-family:"Manrope Variable","Noto Sans Armenian",sans-serif;
+  font-size:16px;line-height:1.7;
+}
+.tenant[data-editorial=true] :is(h1,h2,h3){font-weight:400;letter-spacing:normal;line-height:1.18}
+.tenant[data-editorial=true] h1{font-size:clamp(38px,10cqw,44px)}
+.tenant[data-editorial=true] h2{font-size:clamp(32px,8cqw,40px)}
+.tenant[data-editorial=true] h3{font-size:22px}
+.tenant[data-editorial=true] :is(.tenant-section,.tenant-contact-layout,.tenant-page-heading){width:min(1200px,calc(100% - var(--gutter)*2))}
+.tenant[data-editorial=true] .tenant-brand{
+  position:sticky;top:0;z-index:4;width:100%;padding:14px var(--gutter);min-height:72px;
+  background:var(--paper);border-bottom:1px solid var(--surface);
+}
+.tenant[data-editorial=true] .tenant-wordmark{font:400 clamp(19px,5cqw,27px)/1.15 var(--heading);overflow-wrap:anywhere;max-width:100%}
+.tenant[data-editorial=true] .tenant-wordmark small{display:block;margin-top:4px;font:700 10px/1.4 "Noto Sans Armenian",sans-serif;letter-spacing:.14em}
+.tenant[data-editorial=true] .tenant-brand>:is(.tenant-navigation,.tenant-header-book){display:none}
+.tenant[data-editorial=true] .tenant-mobile-menu{margin:0 0 0 auto;padding:0;border:0}
+.tenant[data-editorial=true] .tenant-mobile-menu summary{display:grid;place-items:center;width:44px;list-style:none}
+.tenant[data-editorial=true] .tenant-mobile-menu summary::-webkit-details-marker{display:none}
+.tenant[data-editorial=true] .tenant-mobile-panel{position:absolute;inset:100% 0 auto;padding:8px var(--gutter) 18px;background:var(--paper)}
+.tenant[data-editorial=true] .tenant-mobile-menu nav{display:grid}
+.tenant[data-editorial=true] .tenant-navigation :is(a,button){border-radius:3px}
+.tenant[data-editorial=true] .tenant-navigation [aria-current=page]{color:var(--text);text-decoration:underline;text-underline-offset:.4em}
+.tenant[data-editorial=true] .tenant-hero:not(.tenant-page-heading){
+  display:flex;align-items:flex-end;width:100%;min-height:440px;border-radius:0;
+  padding:56px max(var(--gutter),calc((100% - 1200px)/2));background-color:var(--surface);
+}
+.tenant[data-editorial=true] .tenant-hero>div{max-width:650px}
+.tenant[data-editorial=true] .tenant-hero p:not(.tenant-eyebrow){max-width:48ch}
+.tenant[data-editorial=true] .tenant-hero-image::after{background:linear-gradient(90deg,#1015108c 0%,#10151000 50%)}
+.tenant[data-editorial=true] .tenant-title-accent{display:block;font-weight:300;color:var(--text)}
+.tenant[data-editorial=true] .tenant-hero-image .tenant-title-accent{color:#e7e7c8}
+.tenant[data-editorial=true] .tenant-eyebrow{font-size:13px;line-height:1.55;letter-spacing:.12em;font-weight:600;margin:0 0 14px}
+.tenant[data-editorial=true] .tenant-page-heading{
+  border:0;border-radius:0;padding:56px 0 30px;background:transparent;border-bottom:1px solid color-mix(in srgb,var(--text) 32%,transparent);
+}
+.tenant[data-editorial=true] .tenant-section+.tenant-section{border-top:0}
+.tenant[data-editorial=true] :is(.tenant-button,.tenant-editorial-link){
+  display:inline-flex;align-items:center;gap:12px;min-height:46px;max-width:100%;text-align:start;
+}
+.tenant[data-editorial=true] .tenant-button{border-radius:3px;background:var(--primary);color:var(--on-primary);padding-inline:20px}
+.tenant[data-editorial=true] .tenant-hero-image .tenant-button{background:var(--on-primary);color:var(--primary)}
+.tenant[data-editorial=true] .tenant-editorial-link{
+  border:0;background:none;color:var(--text);padding:0;font:inherit;font-weight:700;
+  text-decoration:underline;text-underline-offset:.28em;cursor:pointer;
+}
+.tenant[data-editorial=true] :is(.tenant-editorial-link,.tenant-button) svg{flex:none}
+.tenant[data-editorial=true] .tenant-section-heading{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap}
+.tenant[data-editorial=true] .tenant-grid{gap:22px;margin-top:24px}
+.tenant[data-editorial=true] .tenant-grid :is(li,blockquote){padding:0;background:none;border-radius:0}
+.tenant[data-editorial=true] .tenant-photo{border-radius:0}
+.tenant[data-editorial=true] .tenant-service-caption{display:grid;gap:4px}
+.tenant[data-editorial=true] .tenant-price-list{list-style:none;padding:0;margin:22px 0 0}
+.tenant[data-editorial=true] .tenant-price-list li{padding-block:15px;border-top:1px solid color-mix(in srgb,var(--text) 32%,transparent)}
+.tenant[data-editorial=true] .tenant-price-list .tenant-service-caption{grid-template-columns:minmax(0,1fr) auto;gap:4px 18px}
+.tenant[data-editorial=true] .tenant-price-list strong{grid-column:2;grid-row:1}
+.tenant[data-editorial=true] .tenant-section:not(.tenant-booking-band) .tenant-editorial-link{margin-top:10px}
+.tenant[data-editorial=true] .tenant-editorial-split{display:grid;align-items:center;gap:28px}
+.tenant[data-editorial=true] .tenant-feature-row{display:flex;align-items:flex-start;gap:14px;margin:20px 0 8px}
+.tenant[data-editorial=true] .tenant-feature-row svg{flex:none;margin-top:4px}
+
+.tenant[data-editorial=true] .tenant-block-faq details{padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--text) 32%,transparent)}
+.tenant[data-editorial=true] .tenant-booking-band{
+  width:100%;margin:0;padding:var(--section-gap) var(--gutter);background:var(--band);border-radius:0;
+  display:grid;justify-items:center;justify-content:center;text-align:center;gap:11px;
+}
+.tenant[data-editorial=true] .tenant-booking-band .tenant-eyebrow{margin:0}
+.tenant[data-editorial=true] .tenant-contact-layout .tenant-section,.tenant[data-editorial=true] .tenant-form :is(input,textarea){border-radius:3px}
+.tenant[data-editorial=true] .tenant-contact-layout .tenant-section{width:100%}
+.tenant[data-editorial=true] .tenant-editorial-footer{
+  display:block;width:100%;margin:0;background:var(--primary);color:var(--on-primary);border:0;
+  padding:48px max(var(--gutter),calc((100% - 1200px)/2));
+}
+.tenant[data-editorial=true] .tenant-editorial-footer :is(h2,p,a){color:inherit}
+.tenant[data-editorial=true] .tenant-editorial-footer h2{font-size:19px;margin-bottom:10px}
+.tenant[data-editorial=true] .tenant-editorial-footer .tenant-wordmark{border:0;background:none;color:inherit;padding:0;font-family:var(--heading)}
+.tenant[data-editorial=true] .tenant-footer-columns{display:grid;gap:24px}
+.tenant[data-editorial=true] .tenant-editorial-footer :is(nav,.tenant-links){display:grid;justify-items:start;gap:0;color:inherit}
+.tenant[data-editorial=true] .tenant-editorial-footer nav :is(a,button){padding-inline:0;color:inherit;background:none}
+.tenant[data-editorial=true] .tenant-editorial-footer .tenant-navigation [aria-current=page]{color:var(--on-primary);background:none}
+.tenant[data-editorial=true] .tenant-siteon-badge{margin-top:24px;font-size:12px}
+.tenant[data-editorial=true] :focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@container (min-width:650px){
+  .tenant[data-editorial=true] .tenant-editorial-split{grid-template-columns:1fr 1fr;gap:48px}
+
+  .tenant[data-editorial=true] .tenant-footer-columns{grid-template-columns:1.25fr 1fr 1fr 1fr}
+}
+@container (min-width:880px){
+  .tenant[data-editorial=true] :is(.tenant-section,.tenant-contact-layout){--section-gap:96px}
+  .tenant[data-editorial=true] h1{font-size:clamp(56px,6cqw,72px)}
+  .tenant[data-editorial=true] h2{font-size:clamp(40px,4cqw,52px)}
+  .tenant[data-editorial=true] .tenant-brand{
+    display:grid;grid-template-columns:1fr auto 1fr;justify-items:start;
+    padding-inline:max(var(--gutter),calc((100% - 1200px)/2));
+  }
+  .tenant[data-editorial=true] .tenant-brand>.tenant-navigation{display:flex}
+  .tenant[data-editorial=true] .tenant-brand>.tenant-header-book{display:inline-flex;justify-self:end;margin:0}
+  .tenant[data-editorial=true] :is(.tenant-mobile-menu,.tenant-mobile-book-bar){display:none}
+  .tenant[data-editorial=true] .tenant-hero:not(.tenant-page-heading){min-height:560px;padding-block:86px}
+  .tenant[data-editorial=true] .tenant-editorial-footer h2{font-size:19px}
+}
+
+
+.tenant[data-editorial=true][data-font=modern]{
+  --heading:"Manrope Variable","Noto Sans Armenian",sans-serif;
+}
+.tenant[data-editorial=true][data-font=modern] :is(h1,h2,h3,.tenant-wordmark){font-weight:700}
+.tenant[data-editorial=true][data-font=modern] .tenant-title-accent{font-weight:500}
+.tenant[data-editorial=true] .tenant-hero-image .tenant-hero-copy{isolation:isolate;max-width:min(100%,580px)}
+.tenant[data-editorial=true] .tenant-hero-image .tenant-hero-copy::before{
+  content:"";position:absolute;z-index:-1;inset:-12px;background:#101510b8;border-radius:3px;box-shadow:0 0 13px 5px #10151036;
+}
+.tenant[data-editorial=true] .tenant-hero-image .tenant-eyebrow{color:#fff}
+.tenant[data-editorial=true] .tenant-block-services:has(+.tenant-block-about){padding-bottom:0}
+.tenant[data-editorial=true] .tenant-gallery-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.tenant[data-editorial=true] .tenant-gallery-grid .tenant-photo{
+  flex:1 0 calc((100% - 12px)/2);min-width:0;width:0;height:clamp(125px,44cqw,320px);aspect-ratio:auto;
+}
+.tenant[data-editorial=true] .tenant-mobile-book-bar{
+  position:fixed;z-index:3;bottom:0;inset-inline:0;display:flex;justify-content:center;
+  padding:5px var(--gutter) max(5px,env(safe-area-inset-bottom));background:var(--paper);
+  border-top:1px solid var(--surface);
+}
+.tenant[data-editorial=true] .tenant-mobile-book{margin:0;min-height:44px;font-size:14px}
+.tenant[data-editorial=true]:has(.tenant-mobile-book-bar) .tenant-editorial-footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.tenant[data-editorial=true] #booking{scroll-margin-top:95px}
+@container (min-width:650px){
+  .tenant[data-editorial=true] .tenant-gallery-grid .tenant-photo{flex-basis:calc((100% - 24px)/3);height:clamp(180px,30cqw,320px)}
+}
+@container (min-width:880px){
+  .tenant[data-editorial=true] .tenant-gallery-grid .tenant-photo{flex-basis:calc((100% - 36px)/4)}
+  .tenant[data-editorial=true] .tenant-hero-image .tenant-hero-copy{max-width:min(46cqw,580px)}
+  .tenant[data-editorial=true]:has(.tenant-mobile-book-bar) .tenant-editorial-footer{padding-bottom:48px}
+  .tenant[data-editorial=true] .tenant-mobile-book-bar{display:none}
+}

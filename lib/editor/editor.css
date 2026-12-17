@@ -35,3 +35,5 @@ fieldset.editor-field,.editor-row{padding:9px;border:1px solid var(--line);borde
 .editor-import-value{white-space:pre-wrap}
 .editor-page-tabs{margin-bottom:12px}
 .editor-page-tabs [aria-current=page]{border-color:var(--purple);color:var(--purple)}
+.editor-theme-swatches{display:flex;gap:5px}
+.editor-theme-swatches span{display:block;flex:1;min-height:24px;border:1px solid var(--line)}
