@@ -44,3 +44,28 @@
 .tenant-navigation a[aria-current=page]{font-weight:800;text-decoration:underline;text-underline-offset:.3em}
 .tenant-booking-band{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .tenant-highlight{padding-block:12px;border-bottom:1px solid #ddd}
+
+.tenant{container-type:inline-size;--section-gap:clamp(22px,5cqw,56px)}
+.tenant-hero{padding:clamp(22px,5cqw,64px)}
+.tenant-page-heading{display:block;border-inline-start:5px solid var(--accent)}
+.tenant-page-heading h1{margin:0;font-size:clamp(28px,5.4cqw,52px)}
+.tenant-brand>button,.tenant-navigation button{border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer}
+.tenant-brand>button{padding:0;font-weight:inherit}
+.tenant-navigation :is(a,button){display:inline-flex;align-items:center;padding:8px 12px;min-height:44px;border-radius:9px}
+.tenant-navigation [aria-current=page]{background:var(--soft);color:var(--accent);font-weight:800}
+.tenant .tenant-navigation :is(a,button):hover{text-decoration:underline;text-underline-offset:.25em}
+.tenant-section{padding-block:var(--section-gap)}
+.tenant-grid li{display:grid;align-content:start;gap:8px;min-width:0}
+.tenant-grid li>strong{color:var(--accent)}
+.tenant-block-about>.tenant-photo{max-width:720px;margin-block:18px}
+.tenant-block-about>.tenant-rich{max-width:68ch}
+.tenant-booking-band{background:var(--soft);border-radius:16px;padding:clamp(18px,4cqw,34px);margin-block:16px var(--section-gap)}
+.tenant-booking-band h2,.tenant-booking-band .tenant-button{margin:0}
+.tenant-contact-layout{width:min(1120px,calc(100% - 36px));margin:var(--section-gap) auto;display:grid;gap:14px}
+.tenant-contact-layout>div{min-width:0}
+.tenant-contact-layout .tenant-section{width:100%;background:var(--soft);padding:clamp(16px,3cqw,30px);border-radius:16px}
+.tenant-contact-layout .tenant-section+.tenant-section{margin-top:14px}
+.tenant-map-preview{display:grid;place-items:center;margin-top:10px;height:300px;border-radius:15px;background:white;color:var(--accent)}
+@container (min-width:650px){
+  .tenant-contact-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+}
