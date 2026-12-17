@@ -38,7 +38,7 @@ The dashboard excludes marked test businesses by default. Select the test-data l
 | `/admin/onboarding-settings` | Պայմանագիր և վճարման եղանակներ in Կարգավորումներ |
 | `/admin/settings/test-data` | Փորձնական տվյալներ in Կարգավորումներ |
 | `/admin/settings/telegram` | Telegram ծանուցումներ in Կարգավորումներ for superadmins |
-| `/admin/login` | Թիմի մուտք in the public homepage footer, or sign-out |
+| `/admin/login` | Team sign-in from app.siteon.am/admin, or sign-out |
 | `/admin/verify` | Sign-in form submits to the two-step verification flow |
 | `/admin/support` | Support action on a client record for superadmins |
 
