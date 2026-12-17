@@ -118,3 +118,4 @@ h1 em{font-style:normal;color:var(--purple);display:block}
   .hero .hero-buttons .button{white-space:normal;text-align:center;font-size:12px;gap:5px;padding-inline:7px}
   .hero .hero-buttons svg{flex:none}
 }
+@media(max-width:500px){.footer{flex-wrap:wrap;gap:10px 16px}}

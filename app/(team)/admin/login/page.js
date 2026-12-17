@@ -11,7 +11,7 @@ export default async function Login({ searchParams }) {
 
   return <main className="admin-auth">
     <div className="card">
-      <a className="admin-brand" href="/">siteon<span>.am</span></a>
+      <a className="admin-brand" href="/admin">siteon<span>.am</span></a>
       <h1>Թիմի մուտք</h1>
       {!configured && <p role="status">Մուտքի ծառայությունը դեռ կարգավորված չէ։</p>}
       {error && <p role="alert">Չհաջողվեց մուտք գործել։ Ստուգեք տվյալները և կրկին փորձեք։</p>}
