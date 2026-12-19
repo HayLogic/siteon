@@ -24,7 +24,7 @@ insert into editorial_demo_pages values
 ]'),
 ('beauty','Լուսե','contact','[
   {"id":"booking","type":"booking","enabled":true,"content":{"title":"Ամրագրեք ձեր այցը","eyebrow":"ԱՄՐԱԳՐՈՒՄ","text":"Գրեք ձեր անունը, հեռախոսահամարը և նախընտրած ծառայությունը։","bandTitle":"Ժամանակ հատկացրեք ձեզ","bandText":"Ընտրեք ծառայությունը և ուղարկեք ամրագրման հայտ։","location":"Երևան, Հայաստան"}},
-  {"id":"contacts","type":"contacts","enabled":true,"content":{"title":"Այցելության ժամեր","hours":"Երկ–Ուրբ՝ 10:00–19:00\nՇաբաթ՝ 11:00–17:00"}}
+  {"id":"contacts","type":"contacts","enabled":true,"content":{"title":"Ցուցադրական կոնտակտներ","phone":"+1 202 555 0101","address":"Երևան, Փորձնական պողոտա 1 (ցուցադրական)","hours":"Երկ–Ուրբ՝ 10:00–19:00\nՇաբաթ՝ 11:00–17:00"}}
 ]'),
 ('dental','Արձագիծ','','[
   {
@@ -52,8 +52,8 @@ insert into editorial_demo_pages values
       "title": "Մեր առօրյայից",
       "items": [
         {
-          "path": "10000000-0000-4000-8000-000000000002/editorial/dental/about.webp",
-          "alt": "Բուժաշխատողը պատրաստվում է խորհրդատվության"
+          "path": "10000000-0000-4000-8000-000000000002/editorial/dental/about-interior.webp",
+          "alt": "Լուսավոր ատամնաբուժական աշխատասենյակ"
         },
         {
           "path": "10000000-0000-4000-8000-000000000002/editorial/dental/service-1.webp",
@@ -146,8 +146,8 @@ insert into editorial_demo_pages values
       "title": "Այց, որը սկսվում է զրույցից",
       "text": "Առաջին հանդիպմանը խոսում ենք ձեզ անհանգստացնող հարցերի մասին և բացատրում զննման ընթացքը։ Հաջորդ քայլերն ու արժեքը քննարկվում են անհատապես։",
       "image": {
-        "path": "10000000-0000-4000-8000-000000000002/editorial/dental/about.webp",
-        "alt": "Բուժաշխատողը պատրաստվում է խորհրդատվության"
+        "path": "10000000-0000-4000-8000-000000000002/editorial/dental/about-interior.webp",
+        "alt": "Լուսավոր ատամնաբուժական աշխատասենյակ"
       },
       "featureTitle": "Հարցերի համար ժամանակ",
       "featureText": "Դուք կարող եք նախօրոք գրել ձեր հարցերը՝ այցին ավելի պատրաստ ներկայանալու համար։"
@@ -173,7 +173,9 @@ insert into editorial_demo_pages values
     "type": "contacts",
     "enabled": true,
     "content": {
-      "title": "Այցելության ժամեր",
+      "title": "Ցուցադրական կոնտակտներ",
+      "phone": "+1 202 555 0102",
+      "address": "Երևան, Օրինակելի փողոց 2 (ցուցադրական)",
       "hours": "Երկ–Ուրբ՝ 09:00–18:00"
     }
   }
@@ -325,7 +327,9 @@ insert into editorial_demo_pages values
     "type": "contacts",
     "enabled": true,
     "content": {
-      "title": "Այցելության ժամեր",
+      "title": "Ցուցադրական կոնտակտներ",
+      "phone": "+1 202 555 0103",
+      "address": "Երևան, Ցուցադրական նրբանցք 3 (ցուցադրական)",
       "hours": "Ամեն օր՝ 12:00–22:00"
     }
   }
@@ -477,7 +481,9 @@ insert into editorial_demo_pages values
     "type": "contacts",
     "enabled": true,
     "content": {
-      "title": "Այցելության ժամեր",
+      "title": "Ցուցադրական կոնտակտներ",
+      "phone": "+1 202 555 0104",
+      "address": "Երևան, Փորձնական ճանապարհ 4 (ցուցադրական)",
       "hours": "Երկ–Ուրբ՝ 09:00–19:00\nՇաբաթ՝ 10:00–16:00"
     }
   }
@@ -629,7 +635,9 @@ insert into editorial_demo_pages values
     "type": "contacts",
     "enabled": true,
     "content": {
-      "title": "Այցելության ժամեր",
+      "title": "Ցուցադրական կոնտակտներ",
+      "phone": "+1 202 555 0105",
+      "address": "Երևան, Ցուցադրական պողոտա 5 (ցուցադրական)",
       "hours": "Երկ–Ուրբ՝ 10:00–19:00"
     }
   }
