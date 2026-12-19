@@ -6,7 +6,7 @@ import { InvoiceCards } from "./billing/invoices";
 export default async function AdminHome() {
   const {db} = await requireAdmin();
   const includeTest=(await cookies()).get("siteon_admin_test")?.value==="1";
-  let unpaid = db.from("payments").select("id,workspace_id,amount,status,due_at,workspaces!inner(name,is_internal,is_test)")
+  let unpaid = db.from("payments").select("id,workspace_id,amount,status,due_at,reference_code,workspaces!inner(name,is_internal,is_test)")
     .eq("status","pending").eq("workspaces.is_internal",false).order("due_at").limit(20);
   if (!includeTest) unpaid = unpaid.eq("workspaces.is_test",false);
   const [metrics,invoices] = (await Promise.all([db.rpc("get_admin_metrics",{include_test:includeTest}),unpaid])).map(records);
