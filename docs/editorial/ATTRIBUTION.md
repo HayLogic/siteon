@@ -11,7 +11,7 @@ These files are used on fictional, clearly labeled Siteon demos. People in the p
 | `beauty/about-warm.webp` | Polina Tankilevitch | [Pexels 3738339](https://www.pexels.com/photo/selective-focus-photo-of-person-ironing-a-woman-s-hair-3738339/) |
 | `beauty/gallery-nails.webp` | Valeria Boltneva | [Pexels 939836](https://www.pexels.com/photo/pink-manicure-939836/) |
 | `dental/hero.webp` | Anna Shvets | [Pexels 3845810](https://www.pexels.com/photo/man-sitting-on-dental-chair-3845810/) |
-| `dental/about.webp` | Cedric Fauntleroy | [Pexels 4269697](https://www.pexels.com/photo/a-woman-in-scrub-suit-and-latex-gloves-holding-a-face-mask-4269697/) |
+| `dental/about-interior.webp` | Emeric Kalil | [Pexels 7422520](https://www.pexels.com/photo/interior-of-a-dentist-office-7422520/) |
 | `dental/service-1.webp` | Anna Shvets | [Pexels 3845766](https://www.pexels.com/photo/dental-check-up-3845766/) |
 | `dental/service-2.webp` | Anna Shvets | [Pexels 3845653](https://www.pexels.com/photo/woman-having-dental-check-up-3845653/) |
 | `dental/service-3.webp` | cottonbro studio | [Pexels 6528907](https://www.pexels.com/photo/treating-of-a-teeth-with-braces-6528907/) |
