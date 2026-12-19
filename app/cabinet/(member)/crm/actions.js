@@ -37,3 +37,10 @@ export async function crmAction(workspace,lead,operation,form) {
   redirect(target+"&status="+(result&&!result.error?"saved":result?.error?.code==="PT429"?"limit":
     result?.error?.code==="mail"?"mail":"error"));
 }
+
+export async function setOrderStatus(workspace,lead,form) {
+  const {db}=await cabinetWorkspace(workspace);
+  const next_status=String(form.get("status") || "");
+  const result=uuid.test(lead) && await db.rpc("set_shop_order_status",{workspace,lead,next_status});
+  redirect(cabinetUrl("/crm/"+lead,workspace)+"&status="+(result && !result.error?"saved":"error"));
+}

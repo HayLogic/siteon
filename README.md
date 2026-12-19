@@ -78,3 +78,11 @@ Migration `20261214001700` moves blocks from existing home pages into their corr
 For the editorial demos, run `node --env-file-if-exists=.env.local scripts/upload-editorial-demos.mjs` with your **test** Supabase URL and service role key after creating the demo workspace. Then run `scripts/seed-editorial-demos.sql` after the normal demo seed. The uploader and SQL seed check the workspace's test flag. The demo contacts use fictional addresses and reserved 555 phone numbers. Photo credits and licensing are in [Editorial demo photography](docs/editorial/ATTRIBUTION.md).
 
 The admin and cabinet editors share the **Գույներ** panel. Pick a palette or a brand color to preview it and save it automatically to the draft. Admins can also set the background tone and font pair. Cabinet palette changes preserve those choices. The public theme changes when the site is published. Reset restores the template palette. Theme settings stay in the editor and are excluded from Excel.
+
+### Shop template
+
+Choose «Խանութ» when creating a site, then use its site editor in admin or cabinet to configure the pages and manage the catalog. Catalog saves take effect on published sites. Excel export includes the product and category sheets. Imports replace the editor's current list when applied and preserve photos for matching product slugs. Upload photos in the editor. The `shop_products` plan limit is enforced by the database and defaults to 50 on Start.
+
+The cart uses browser storage. Checkout requires Turnstile and creates a shop lead with a server-calculated order total and an order number. Use the cabinet CRM's «Խանութի պատվերներ» list to confirm, ship, record payment, or cancel an order. Owner Telegram notifications use the existing cabinet connection and notification queue. The storefront has no payment integration.
+
+For the fictional `lh-shop` demo, run `node scripts/upload-editorial-demos.mjs shop` using a test database and service role, then run `scripts/seed-shop-demo.sql`. The seed requires the designated test workspace. For local Lighthouse use `SITEON_LOCAL_SEO_AUDIT=1`, `SITEON_LOCAL_STORAGE=1` and `SITEON_LOCAL_HOSTS=1` and open `http://lh-shop.localhost:3000`, `/shop`, and `/shop/latte`. Photo credits are in `docs/editorial/ATTRIBUTION.md`.

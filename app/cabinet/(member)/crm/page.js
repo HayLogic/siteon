@@ -2,6 +2,7 @@ import { cabinetUrl,cabinetWorkspace } from "../../../../lib/cabinet";
 import { records } from "../../../../lib/admin-format";
 import { sourceLabels,upgradeHint } from "../../../../lib/cabinet-crm";
 import { crmAction } from "./actions";
+import { orderStatuses } from "../../../../lib/shop/model";
 import Board from "./board";
 
 export default async function CRM({searchParams}) {
@@ -15,7 +16,7 @@ export default async function CRM({searchParams}) {
   if (!flags.crm) return <section className="card"><h1>Հայտեր</h1>{multiPlans && <p>{upgradeHint}</p>}</section>;
   const [stages,leads,contacts,stats]=(await Promise.all([
     db.from("pipeline_stages").select("id,name").eq("workspace_id",w).order("order"),
-    db.from("leads").select("id,name,phone,stage_id").eq("workspace_id",w).order("created_at",{ascending:false}).limit(500),
+    db.from("leads").select("id,name,phone,stage_id,source,shop_status,intake").eq("workspace_id",w).order("created_at",{ascending:false}).limit(500),
     flags.crm_contacts?db.from("contacts").select("id,name,phone").eq("workspace_id",w).order("name").limit(200):{data:[]},
     flags.crm_source_stats?db.rpc("cabinet_crm_sources",{workspace:w}):{data:[]},
   ])).map(records);
@@ -35,7 +36,13 @@ export default async function CRM({searchParams}) {
         <button className="button primary">Ավելացնել</button>
       </form>
     </details>
-    <Board workspace={w} stages={stages} leads={leads}/>
+    {leads.some(lead=>lead.source==="shop") && <section className="card">
+      <h2>Խանութի պատվերներ</h2>
+      <ul>{leads.filter(lead=>lead.source==="shop").map(lead=><li key={lead.id}>
+        <a href={cabinetUrl("/crm/"+lead.id,w)}>{lead.intake.number} · {lead.name}</a> · {orderStatuses[lead.shop_status]}
+      </li>)}</ul>
+    </section>}
+    <Board workspace={w} stages={stages} leads={leads.filter(lead=>lead.source!=="shop")}/>
     <div className="cabinet-stack">
       {(flags.crm_contacts || multiPlans) && <section className="card"><h2>Կոնտակտներ</h2>{flags.crm_contacts ?
         <><ul>{contacts.map(c=><li key={c.id}>{c.name} · {c.phone}</li>)}</ul>

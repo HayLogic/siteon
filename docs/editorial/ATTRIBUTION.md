@@ -30,3 +30,7 @@ These files are used on fictional, clearly labeled Siteon demos. People in the p
 | `education/service-1.webp` | Julia M Cameron | [Pexels 4144923](https://www.pexels.com/photo/person-writing-on-notebook-4144923/) |
 | `education/service-2.webp` | Julia M Cameron | [Pexels 4145190](https://www.pexels.com/photo/person-writing-on-notebook-4145190/) |
 | `education/service-3.webp` | fauxels | [Pexels 3184292](https://www.pexels.com/photo/people-discuss-about-graphs-and-rates-3184292/) |
+| `shop/hero.webp` | Chevanon Photography | [Pexels 302899](https://www.pexels.com/photo/person-performing-coffee-art-302899/) |
+| `shop/latte.webp` | Chevanon Photography | [Pexels 312418](https://www.pexels.com/photo/close-up-of-coffee-cup-on-table-312418/) |
+| `shop/beans.webp` | Toni Cuenca | [Pexels 585750](https://www.pexels.com/photo/brown-coffee-beans-585750/) |
+| `shop/filter.webp` | Jason Villanueva | [Pexels 851555](https://www.pexels.com/photo/close-up-photography-of-cup-of-coffee-851555/) |

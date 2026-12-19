@@ -1,3 +1,5 @@
+import CatalogEditor from "../../../../../../lib/shop/catalog-editor";
+import { editorCatalog } from "../../../../../../lib/shop/catalog";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import { date, records, siteStatuses, uuid } from "../../../../../../lib/admin-format";
@@ -10,7 +12,7 @@ export default async function Site({ params, searchParams }) {
   const { id } = await params;
   const { result,restored,page:requested } = await searchParams;
   if (!uuid.test(id)) notFound();
-  const site = records(await db.from("sites").select("*,templates(name,blocks_schema)").eq("id",id).maybeSingle());
+  const site = records(await db.from("sites").select("*,templates(name,industry,blocks_schema)").eq("id",id).maybeSingle());
   if (!site) notFound();
   const [pages,versions,intakes,subscription] = (await Promise.all([
     db.from("pages").select("id,slug,locale,title,seo,blocks,revision").eq("site_id",id).order("order").order("id"),
@@ -23,6 +25,7 @@ export default async function Site({ params, searchParams }) {
   const home = requested?pages.find(p=>p.id===requested):pages.find(p=>p.slug==="") || pages[0];
   if (requested && !home) notFound();
 
+  const shop=await editorCatalog(db,id,site.templates.industry);
   return <>
     <a className="text-link" href={`/admin/clients/${site.workspace_id}`}>← Հաճախորդի տվյալներ</a>
     <h1>{site.name}</h1><p>{site.templates.name} · {site.subdomain}.siteon.am · {siteStatuses[site.status]}</p>
@@ -31,8 +34,9 @@ export default async function Site({ params, searchParams }) {
     <div className="admin-inline">
       <form action={changeSite.bind(null,id,site.status==="suspended"?"unsuspend":"suspend")}><button className="button secondary">{site.status==="suspended"?"Վերագործարկել":"Կասեցնել"}</button></form>
     </div>
+    {shop && <CatalogEditor key={id} scope="admin" site={id} workspace={site.workspace_id} {...shop}/>}
     {home && <SiteEditor key={home.id+`:${restored||""}`} scope="admin"
-      site={{id,name:site.name,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}
+      site={{id,name:site.name,industry:site.templates.industry,shop:shop?.catalog,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}
       schema={site.templates.blocks_schema} emergency={role==="superadmin"} intakes={intakes} />}
     <section className="card admin-versions"><h2>Հրապարակված տարբերակներ</h2>
       {versions.length ? <ul className="admin-items">{versions.map(version=><li key={version.id}>

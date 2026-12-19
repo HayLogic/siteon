@@ -52,6 +52,26 @@ export async function POST(request,{params}) {
     return error ? result(400,"invalid") : new Response(null,{status:204});
   }
 
+  if (payload.event==="shop_order") {
+    const details=payload.details;
+    if (!details || !Array.isArray(payload.items) || details.consent!==true ||
+      typeof details.name!=="string" || typeof details.phone!=="string" ||
+      !/^\+?[0-9 ()-]{7,30}$/.test(details.phone.trim()) ||
+      typeof payload.token!=="string" || typeof payload.requestId!=="string" ||
+      !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(payload.requestId)) return result(400,"invalid");
+    const tenantHost=classifyHost(host,process.env.SITEON_LOCAL_HOSTS==="1" || process.env.NODE_ENV==="development");
+    if (tenantHost?.kind!=="tenant" || !await verifyTurnstile(payload.token,tenantHost.hostname,"siteon_shop")) {
+      return result(400,"captcha");
+    }
+    const tracking=Object.fromEntries(utmKeys.flatMap(key=>
+      typeof payload.utm?.[key]==="string" && payload.utm[key].trim()?[[key,payload.utm[key].trim().slice(0,160)]]:[]));
+    const {data,error}=await db.rpc("submit_shop_order",{tenant:site,version,details,items:payload.items,tracking,
+      fingerprint:eventFingerprint(request.headers,key,"shop-order"),request_id:payload.requestId});
+    if (error) return result(error.code==="PT429"?429:400,error.code==="PT429"?"limited":"invalid");
+    after(()=>dispatchNotifications());
+    return Response.json(data,{status:201,headers:{"Cache-Control":"no-store"}});
+  }
+
   const name=typeof payload.name==="string"?payload.name.trim():"";
   const phone=typeof payload.phone==="string"?payload.phone.trim():"";
   const token=typeof payload.token==="string"?payload.token:"";
