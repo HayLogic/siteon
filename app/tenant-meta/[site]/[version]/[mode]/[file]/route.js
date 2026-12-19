@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { assetUrl } from "../../../../../../lib/tenant/content";
-import { readPublished } from "../../../../../../lib/tenant/published";
+import { readPublished,readPublicShop } from "../../../../../../lib/tenant/published";
 import { siteSeoFile } from "../../../../../../lib/tenant/seo";
 
 const missing=()=>new Response(null,{status:404,headers:{"Cache-Control":"no-store"}});
@@ -22,6 +22,7 @@ async function favicon(site) {
 export async function GET(_, {params}) {
   const {site,version,mode,file}=await params;
   const published=await readPublished(site,version);
+  if (published?.industry==="shop" && file==="sitemap.xml") published.shop=await readPublicShop(site,version);
   if (file==="favicon.png" && published) return favicon(published);
   const document=published && siteSeoFile(file,{...published,test:published.test && mode[2]!=="1"},mode[1]==="1");
   if (!document) return missing();

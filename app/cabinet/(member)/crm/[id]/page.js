@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { cabinetUrl,cabinetWorkspace } from "../../../../../lib/cabinet";
 import { date,records,uuid } from "../../../../../lib/admin-format";
 import { sourceLabels,upgradeHint } from "../../../../../lib/cabinet-crm";
+import { OrderDetails } from "../../../../../lib/shop/order-details";
+import { setOrderStatus } from "../actions";
 import { crmAction } from "../actions";
 
 export default async function Lead({params,searchParams}) {
@@ -12,7 +14,7 @@ export default async function Lead({params,searchParams}) {
   const [flags,multiPlans]=(await Promise.all([
     db.rpc("cabinet_crm_flags",{workspace:w}),db.rpc("cabinet_multi_plans"),
   ])).map(records);
-  const lead=records(await db.from("leads").select("id,name,phone,email,source,page,utm,intake,tags")
+  const lead=records(await db.from("leads").select("id,name,phone,email,source,page,utm,intake,tags,shop_status")
     .eq("workspace_id",w).eq("id",id).maybeSingle());
   if (!lead || !flags.crm) notFound();
   const [notes,history,stages,tasks]=(await Promise.all([
@@ -28,6 +30,7 @@ export default async function Lead({params,searchParams}) {
     {q.status==="saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
     {q.status==="error" && <p role="alert">Գործողությունը չհաջողվեց։</p>}
     <div className="cabinet-stack">
+      {lead.source==="shop" && <OrderDetails order={lead.intake} status={lead.shop_status} action={setOrderStatus.bind(null,w,id)}/>}
       <section className="card"><h2>Կապ և աղբյուր</h2>
         <p>{lead.phone} {lead.email}</p><p>{sourceLabels[lead.source] || lead.source} · {lead.page || "—"}</p>
         {lead.intake?.message && <p>{lead.intake.message}</p>}

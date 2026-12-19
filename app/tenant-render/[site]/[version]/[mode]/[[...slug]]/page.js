@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
 import { TenantSite } from "../../../../../../lib/tenant/blocks";
 import { TenantPageView } from "../../../../../../lib/tenant/interaction";
-import { findPage, readPublished } from "../../../../../../lib/tenant/published";
+import { findPage, readPublished,readPublicShop } from "../../../../../../lib/tenant/published";
 
 import { pageSeo, serializeSchema, structuredData } from "../../../../../../lib/tenant/seo";
+
+import { shopPage } from "../../../../../../lib/shop/model";
+import { ShopTracking } from "../../../../../../lib/shop/storefront";
 
 export const revalidate = 300;
 export async function generateStaticParams() { return []; }
@@ -12,7 +15,8 @@ async function pageData(params) {
   const {site,version,mode,slug} = await params;
   const published = await readPublished(site,version);
   if (!published) notFound();
-  const page = findPage(published,slug);
+  if (published.industry==="shop") published.shop=await readPublicShop(site,version);
+  const page = shopPage(published,slug) || findPage(published,slug);
   if (!page) notFound();
   return {site:{...published,test:published.test && mode[2]!=="1",flags:{powered_by:mode[0]==="1",geo:mode[1]==="1"}},page};
 }
@@ -24,7 +28,7 @@ export async function generateMetadata({params}) {
 
 export default async function PublicTenant({params}) {
   const {site,page}=await pageData(params);
-  return <><TenantPageView slug={page.slug} locale={page.locale || "hy"}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} booking={{
+  return <>{site.shop && <ShopTracking/>}<TenantPageView slug={page.slug} locale={page.locale || "hy"}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} booking={{
     slug:page.slug,locale:page.locale || "hy",
     siteKey:process.env.TURNSTILE_SECRET_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY
       ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined,
