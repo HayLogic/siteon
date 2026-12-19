@@ -18,7 +18,7 @@ export default async function Client({ params, searchParams }) {
     db.from("sites").select("id,name,status,subdomain,custom_domain,retain_until").eq("workspace_id",id).order("name"),
     db.from("subscriptions").select("*,plan:plans!subscriptions_plan_id_fkey(name),pending:plans!subscriptions_pending_plan_id_fkey(name)").eq("workspace_id",id).order("created_at",{ascending:false}),
     db.from("plans").select("id,name,code").order("price_amd"),
-    db.from("payments").select("id,due_at,amount,status,provider_ref,paid_at,invoice_url").eq("workspace_id",id).order("due_at",{ascending:false}).limit(50),
+    db.from("payments").select("id,due_at,amount,status,reference_code,provider_ref,paid_at,invoice_url").eq("workspace_id",id).order("due_at",{ascending:false}).limit(50),
     db.from("change_requests").select("id,text,status,sla_due_at").eq("workspace_id",id).order("created_at",{ascending:false}).limit(50),
     db.from("notes").select("id,text,created_at,author:users(name)").eq("workspace_id",id).is("lead_id",null).order("created_at",{ascending:false}).limit(50),
     db.from("audit_log").select("*").eq("workspace_id",id).order("at",{ascending:false}).order("id",{ascending:false}).limit(50),
@@ -68,7 +68,7 @@ export default async function Client({ params, searchParams }) {
             <button className="button secondary">Պահպանել փաթեթը</button>
           </form>}
       </li>)}</ul> : <p>Բաժանորդագրություններ չկան։</p>}</section>
-      <section className="card"><h2>Վճարումներ</h2>{payments.length ? <ul className="admin-items">{payments.map(p=><li key={p.id}><strong>{amd(p.amount)} · {paymentStatuses[p.status]}</strong><p>{date(p.due_at)}{p.paid_at && ` · ${date(p.paid_at)}`}{p.provider_ref && ` · ${p.provider_ref}`}</p></li>)}</ul> : <p>Վճարումներ չկան։</p>}</section>
+      <section className="card"><h2>Վճարումներ</h2>{payments.length ? <ul className="admin-items">{payments.map(p=><li key={p.id}><strong>{amd(p.amount)} · {paymentStatuses[p.status]}</strong><p>{p.reference_code} · {date(p.due_at)}{p.paid_at && ` · ${date(p.paid_at)}`}{p.provider_ref && ` · ${p.provider_ref}`}</p></li>)}</ul> : <p>Վճարումներ չկան։</p>}</section>
       <section className="card"><h2>Փոփոխության հարցումներ</h2>{changes.length ? <ul className="admin-items">{changes.map(item=><li key={item.id}><strong>{item.text}</strong><p>{requestStatuses[item.status]} · {date(item.sla_due_at,true)}</p></li>)}</ul> : <p>Հարցումներ չկան։</p>}</section>
       <section className="card"><h2>Նշումներ</h2>
         {notes.length > 0 && <ul className="admin-items">{notes.map(note=><li key={note.id}><p>{note.text}</p><small>{note.author?.name || "—"} · {date(note.created_at,true)}</small></li>)}</ul>}

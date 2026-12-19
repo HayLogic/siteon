@@ -12,7 +12,7 @@ export default function CopyAccount({label,value}) {
   }
   return <div>
     <p><strong>{label}</strong> · <span>{value}</span></p>
-    <button type="button" className="button secondary" onClick={copy}>Պատճենել {label}-ի հաշիվը</button>
+    <button type="button" className="button secondary" onClick={copy}>Պատճենել համարը</button>
     {status && <p role="status">{status}</p>}
   </div>;
 }

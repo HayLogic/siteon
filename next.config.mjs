@@ -3,7 +3,7 @@ const bucket = storage && new URL("/storage/v1/object/public/tenant-public/**", 
 
 export default {
   skipProxyUrlNormalize: true,
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {
     remotePatterns: bucket ? [bucket] : [],
     formats: ["image/webp"],
