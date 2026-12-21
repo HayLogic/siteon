@@ -7,6 +7,7 @@ import "@fontsource/noto-sans-armenian/800.css";
 import "./style.css";
 
 export const metadata = {
+  metadataBase: new URL("https://siteon.am"),
   title: "siteon.am — Վեբկայքեր փոքր բիզնեսի համար",
   description: "Պատրաստում ենք ձեր կայքը 2 օրում, միացնում ենք Google-ին ու Google Maps-ին և հավաքում ենք հայտերը մեկ տեղում։",
 };

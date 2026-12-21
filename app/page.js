@@ -4,6 +4,9 @@ import {
   MessageCircle, PanelsTopLeft, Search, Send, ShieldCheck, Sparkles, Users, Utensils, Wrench,
 } from "lucide-react";
 import c from "./copy.json";
+import { faqSchema,homeDescription,homepageSchema,marketingMetadata,MarketingSchema } from "./marketing-seo";
+
+export const metadata=marketingMetadata("/","siteon.am — Վեբկայքեր փոքր բիզնեսի համար",homeDescription);
 
 const features = [MapPin, Sparkles, Send, Users, PanelsTopLeft, ChartColumn];
 const examples = [Sparkles, CircleHelp, Utensils, Wrench, GraduationCap];
@@ -42,13 +45,8 @@ function Testimonials({ reviews = [] }) {
 
 export default function Home() {
   const {hero,offer}=c;
-  const offerSchema={
-    "@context":"https://schema.org","@type":"Offer",name:offer.title,url:"https://siteon.am/start",
-    price:5000,priceCurrency:"AMD",
-    priceSpecification:{"@type":"UnitPriceSpecification",price:5000,priceCurrency:"AMD",unitCode:"MON",billingDuration:"P12M"},
-  };
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(offerSchema).replace(/</g,"\\u003c")}} />
+    <MarketingSchema graph={[...homepageSchema,faqSchema]}/>
     <header className="header"><div className="wrap header-inner"><Brand/><nav aria-label="Հիմնական ընտրացանկ">{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><div className="header-actions"><Start/><details className="mobile-nav"><summary aria-label="Ընտրացանկ"><Menu size={24}/></summary><nav>{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav></details></div></div></header>
     <main>
       <section className="hero"><div className="wrap hero-inner">

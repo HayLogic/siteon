@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import RouteShell from "../../route-shell";
 import c from "../../copy.json";
+import { marketingMetadata } from "../../marketing-seo";
 
 const blocks = [
   ["Վարսահարդարում", "Մատնահարդարում", "Դիմահարդարում"],
@@ -14,6 +15,12 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return c.examples.map((_, index) => ({ id: String(index + 1) }));
+}
+
+export async function generateMetadata({params}) {
+  const {id}=await params;
+  const example=c.examples[Number(id)-1];
+  return example?marketingMetadata("/examples/"+id,...example):{};
 }
 
 export default async function Example({ params }) {

@@ -4,6 +4,9 @@ import RouteShell from "../route-shell";
 import c from "../copy.json";
 import { notificationDb } from "../../lib/notifications/server";
 import { submitStart } from "./actions";
+import { marketingMetadata } from "../marketing-seo";
+
+export const metadata=marketingMetadata("/start","Գրանցում","Գրանցվեք և պատվիրեք ձեր բիզնեսի կայքը siteon.am-ում։");
 
 const resultMessages = {
   invalid:"Ստուգեք ձևի տվյալները և կրկին փորձեք։",

@@ -1,5 +1,8 @@
 import { publicTenantRpc } from "../../lib/tenant/published";
 import RouteShell from "../route-shell";
+import { marketingMetadata } from "../marketing-seo";
+
+export const metadata=marketingMetadata("/contact","Կապ · HAYLOGIC LINE","Կապվեք siteon.am-ի թիմի հետ։");
 
 export default async function Contact() {
   const settings=await publicTenantRpc("marketing_contacts");
