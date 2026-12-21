@@ -69,3 +69,7 @@
 @container (min-width:650px){
   .tenant-contact-layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 }
+
+.tenant-privacy-notice p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tenant-privacy-notice a, .tenant-privacy-link { color: inherit; text-decoration: underline; }
+.tenant-privacy-link { display: inline-block; margin-top: .75rem; }
