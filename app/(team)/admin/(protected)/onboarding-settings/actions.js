@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../../../lib/admin";
 import { paymentMethod } from "../../../../../lib/payment-methods";
@@ -42,5 +43,6 @@ export async function saveOnboardingSettings(_,form) {
   const {error}=await db.rpc("set_onboarding_settings",fields);
   if (error?.code==="23505") return {errors:{version:"Պայմանագրի այս տարբերակն արդեն գոյություն ունի։"}};
   if (error) return {message:"Չհաջողվեց պահպանել կարգավորումները։ Կրկին փորձեք։"};
+  revalidateTag("start-offer",{expire:0});
   redirect("/admin/onboarding-settings?status=saved");
 }

@@ -48,7 +48,7 @@ export async function proxy(request) {
   }
   const adminPath = path === "/admin" || path.startsWith("/admin/") || path === "/cabinet" || path.startsWith("/cabinet/");
   if (!adminPath && host.kind==="marketing") return NextResponse.next();
-  if (host.kind==="app" && path==="/robots.txt") {
+  if (host.kind==="admin" && path==="/robots.txt") {
     return new NextResponse("User-agent: *\nDisallow: /\n",{headers:{
       "Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex",
     }});
