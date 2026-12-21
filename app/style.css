@@ -122,3 +122,11 @@ h1 em{font-style:normal;color:var(--purple);display:block}
   .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:500px){.footer{flex-wrap:wrap;gap:10px 16px}}
+
+.legal-document p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.start-consent .text-link { grid-column: 2; }
+@media print {
+  .route:has(.legal-document) { width: 100%; max-width: none; padding: 0; color: #000; }
+  .route:has(.legal-document) > .text-link { display: none; }
+  .legal-document { background: #fff; border: 0; box-shadow: none; padding: 0; }
+}

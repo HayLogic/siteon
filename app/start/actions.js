@@ -19,6 +19,7 @@ export async function submitStart(form) {
   const token = field("cf-turnstile-response");
   const requestId = field("request_id");
   const version = field("version");
+  const accepted_privacy = field("privacy_version");
   const agreed = form.get("accepted")==="yes";
   const industry = field("industry").slice(0,80);
   const instagram = field("instagram").slice(0,180);
@@ -30,7 +31,7 @@ export async function submitStart(form) {
   }
 
   if (!db || !secret || !expectedHost) result("unavailable");
-  if (!agreed || !uuid.test(requestId) || !/^[A-Za-z0-9._-]{1,40}$/.test(version) || !name || name.length>120 || !/^\+?[0-9 ()-]{7,30}$/.test(phone)
+  if (!agreed || !uuid.test(requestId) || !/^[A-Za-z0-9._-]{1,40}$/.test(version) || !/^[A-Za-z0-9._-]{1,40}$/.test(accepted_privacy) || !name || name.length>120 || !/^\+?[0-9 ()-]{7,30}$/.test(phone)
     || !/^\+?[0-9]{7,15}$/.test(phone.replace(/[ ()-]/g,"")) || !email || email.length>254
     || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || field("consent")!=="yes") result("invalid");
   if (!token || token.length>2048) result("captcha");
@@ -39,7 +40,7 @@ export async function submitStart(form) {
   const fingerprint = requestFingerprint(await headers());
   const {data:ticket,error} = await db.rpc("register_start_offer",{
     request_id:requestId,lead_name:name,lead_phone:phone,lead_email:email,tracking,
-    details:{industry,instagram,address,consent_at:new Date().toISOString()},fingerprint,version,agreed,
+    details:{industry,instagram,address,consent_at:new Date().toISOString()},fingerprint,version,agreed,accepted_privacy,
   });
   if (error) result(error.code==="PT429"?"limited":"unavailable");
   const jar=await cookies();
