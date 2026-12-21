@@ -1,6 +1,8 @@
 "use client";
 import { useEffect,useState } from "react";
-import TurnstileWidget from "../../lib/turnstile-widget";
+import dynamic from "next/dynamic";
+
+const TurnstileWidget=dynamic(()=>import("../../lib/turnstile-widget"),{ssr:false});
 
 export default function StartVerification({siteKey}) {
   const [active,setActive]=useState(false);
