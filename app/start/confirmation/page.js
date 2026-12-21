@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { notificationDb } from "../../../lib/notifications/server";
@@ -13,6 +14,7 @@ export default async function Confirmation() {
   const {data}=await db.rpc("onboarding_confirmation",{ticket});
   if (!data) redirect("/start");
   return <RouteShell title="Գրանցումը հաստատված է">
+    <span hidden data-registration-completed={createHash("sha256").update(ticket).digest("hex")}/>
     <p>Ստուգեք էլ․ փոստը՝ կաբինետի հրավերն ընդունելու համար։ Մենեջերը կկապվի ձեզ հետ կայքի պատրաստման համար։</p>
     {data.status==="paid"?<p>Առաջին վճարումը հաստատված է։</p>:<section className="card start-form">
       <h2>Առաջին վճարում</h2><p>Վճարման ենթակա գումարը՝ {data.amount} ֏։</p>

@@ -86,3 +86,9 @@ Choose «Խանութ» when creating a site, then use its site editor in admin 
 The cart uses browser storage. Checkout requires Turnstile and creates a shop lead with a server-calculated order total and an order number. Use the cabinet CRM's «Խանութի պատվերներ» list to confirm, ship, record payment, or cancel an order. Owner Telegram notifications use the existing cabinet connection and notification queue. The storefront has no payment integration.
 
 For the fictional `lh-shop` demo, run `node scripts/upload-editorial-demos.mjs shop` using a test database and service role, then run `scripts/seed-shop-demo.sql`. The seed requires the designated test workspace. For local Lighthouse use `SITEON_LOCAL_SEO_AUDIT=1`, `SITEON_LOCAL_STORAGE=1` and `SITEON_LOCAL_HOSTS=1` and open `http://lh-shop.localhost:3000`, `/shop`, and `/shop/latte`. Photo credits are in `docs/editorial/ATTRIBUTION.md`.
+
+### Launch settings
+
+Publish the approved policy in Admin → Settings → Privacy and contacts, and enter the company contact details there. Registration requires a published policy. The tenant notice uses the built-in Armenian text until a superadmin publishes a replacement template.
+
+Set `NEXT_PUBLIC_GA4_ID` and/or `NEXT_PUBLIC_META_PIXEL_ID` to enable the marketing consent banner. The corresponding tags initialize after opt-in. The verified registration confirmation then sends `registration_completed` once per registration in that browser.

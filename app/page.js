@@ -29,7 +29,11 @@ function Dashboard() {
   return <div className="dashboard" aria-hidden="true">
     <div className="window-bar"><div><i/><i/><i/></div><span><ShieldCheck size={11}/> studio.siteon.am</span><div/></div>
     <div className="mini-nav"><strong>FORMA<span>.</span></strong><div><span>Ծառայություններ</span><span>Մեր մասին</span><span>Կապ</span></div><b>Ամրագրել</b></div>
-    <div className="mini-hero">
+    <div className="mini-hero mini-hero-preview">
+      <picture>
+        <source media="(max-width: 580px)" srcSet="/studio-small.webp"/>
+        <img src="/studio.webp" alt="" width="960" height="540" fetchPriority="high"/>
+      </picture>
       <div><small>BEAUTY STUDIO · YEREVAN</small><strong>Գեղեցկության<br/>ձեր տարածքը</strong><span>Ամրագրել այց <ArrowUpRight size={10}/></span></div>
     </div>
     <div className="mini-services"><strong>Ծառայություններ</strong><div>{["Վարսահարդարում", "Մատնահարդարում", "Դիմահարդարում"].map((x,i)=><div key={x}><i/><span>{x}</span><b>{["5,000","4,000","8,000"][i]} ֏</b></div>)}</div></div>
@@ -48,7 +52,7 @@ export default function Home() {
   return <>
     <MarketingSchema graph={[...homepageSchema,faqSchema]}/>
     <header className="header"><div className="wrap header-inner"><Brand/><nav aria-label="Հիմնական ընտրացանկ">{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><div className="header-actions"><Start/><details className="mobile-nav"><summary aria-label="Ընտրացանկ"><Menu size={24}/></summary><nav>{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav></details></div></div></header>
-    <main>
+    <main className="marketing-home">
       <section className="hero"><div className="wrap hero-inner">
         <div className="hero-copy"><div className="badge"><Sparkles size={15}/>{hero.Badge}</div>
           <h1>Ունե՞ք բիզնես, բայց <em>չունե՞ք կայք։</em></h1>
@@ -83,7 +87,9 @@ export default function Home() {
       <section className="section wrap" id="comparison"><h2>{c.headings[7]}</h2><div className="table-scroll" tabIndex={0} aria-label={c.headings[7]}><table><thead><tr><td/>{c.columns.map(col=><th scope="col" key={col}>{col}</th>)}</tr></thead><tbody>{c.table.map(([label,...values])=><tr key={label}><th scope="row">{label}</th>{values.map((v,i)=><td key={i}>{v}</td>)}</tr>)}</tbody></table></div><p className="section-note">{c.comparison["Note under table"]}</p></section>
       <Testimonials/>
       <section className="section tinted" id="faq"><div className="wrap narrow"><h2>{c.headings[9]}</h2><div className="faqs">{c.faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={19}/></summary><p>{a}</p></details>)}</div><a className="text-link" href="/faq">{c.faqCopy.Link}</a></div></section>
-      <section className="section wrap"><div className="final-cta"><h2>{c.cta.H2}</h2><p>{c.cta.Subtitle}</p><div className="hero-buttons"><Start/><a className="button secondary" href={process.env.NEXT_PUBLIC_WHATSAPP_URL || "/start?contact=whatsapp"}><MessageCircle size={17}/>{c.cta["Secondary button"]}</a></div></div></section>
+      <section className="section wrap"><div className="final-cta"><h2>{c.cta.H2}</h2><p>{c.cta.Subtitle}</p><div className="hero-buttons"><Start/>{process.env.NEXT_PUBLIC_WHATSAPP_URL
+        ? <a className="button secondary" href={process.env.NEXT_PUBLIC_WHATSAPP_URL}><MessageCircle size={17}/>{c.cta["Secondary button"]}</a>
+        : <a className="button secondary" href="/start?contact=whatsapp"><MessageCircle size={17}/>{c.cta["Secondary button"]}</a>}</div></div></section>
     </main>
     <footer className="wrap footer"><Brand/><nav aria-label="Ստորին ընտրացանկ">{[...links,["/terms","Պայմանագիր"],["/privacy","Գաղտնիություն"],["/contact","Կապ"]].map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><span>© {new Date().getFullYear()} siteon.am</span></footer>
     <div className="mobile-start"><div className="mobile-start-bar"><Start/></div></div>

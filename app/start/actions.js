@@ -6,7 +6,9 @@ import { cookies,headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { uuid } from "../../lib/admin-format";
 
-import { requestFingerprint, utmKeys, verifyTurnstile } from "../../lib/turnstile";
+import { requestFingerprint, verifyTurnstile } from "../../lib/turnstile";
+
+import { utmValues } from "../../lib/utm";
 
 export async function submitStart(form) {
   const db = notificationDb();
@@ -24,7 +26,7 @@ export async function submitStart(form) {
   const industry = field("industry").slice(0,80);
   const instagram = field("instagram").slice(0,180);
   const address = field("address").slice(0,250);
-  const tracking = Object.fromEntries(utmKeys.flatMap(key=>field(key)?[[key,field(key).slice(0,160)]]:[]));
+  const tracking = utmValues(form);
 
   function result(status) {
     redirect(`/start?${new URLSearchParams({ ...tracking, result:status })}`);
