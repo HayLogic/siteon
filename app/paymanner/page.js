@@ -1,5 +1,9 @@
 import { notFound } from "next/navigation";
 import { publicTenantRpc } from "../../lib/tenant/published";
+import { marketingMetadata } from "../marketing-seo";
+
+export const metadata=marketingMetadata("/terms","Պայմանագիր","siteon.am-ի սպասարկման պայմանագիրը։");
+
 import RouteShell from "../route-shell";
 
 export default async function Terms({searchParams}) {

@@ -1,0 +1,16 @@
+# siteon.am
+
+> HAYLOGIC LINE-ի հարթակն է Հայաստանի փոքր բիզնեսների համար։
+> A website service by HAYLOGIC LINE for small businesses in Armenia.
+
+siteon.am-ը պատրաստում է կայքեր, միացնում Google-ին ու Google Maps-ին և տրամադրում հայտերի կառավարման գործիքներ։ Կայքի պատրաստումն անվճար է։ Սպասարկման արժեքը ամսական 5,000 դրամ է՝ 12 ամսվա պայմանագրով։
+
+siteon.am builds websites, helps businesses connect to Google and Google Maps, and provides tools for managing inquiries. Website setup is free. Service costs AMD 5,000 per month with a 12-month agreement.
+
+- [Գլխավոր / Home](https://siteon.am/)
+- [Օրինակներ / Examples](https://siteon.am/examples)
+- [Հաճախ տրվող հարցեր / FAQ](https://siteon.am/faq)
+- [Գրանցում / Registration](https://siteon.am/start)
+- [Պայմանագիր / Terms](https://siteon.am/terms)
+- [Գաղտնիություն / Privacy](https://siteon.am/privacy)
+- [Կապ / Contact](https://siteon.am/contact)

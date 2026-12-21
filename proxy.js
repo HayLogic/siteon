@@ -48,6 +48,11 @@ export async function proxy(request) {
   }
   const adminPath = path === "/admin" || path.startsWith("/admin/") || path === "/cabinet" || path.startsWith("/cabinet/");
   if (!adminPath && host.kind==="marketing") return NextResponse.next();
+  if (host.kind==="app" && path==="/robots.txt") {
+    return new NextResponse("User-agent: *\nDisallow: /\n",{headers:{
+      "Content-Type":"text/plain; charset=utf-8","X-Robots-Tag":"noindex",
+    }});
+  }
   const target=internalTarget(request);
   if (!adminPath) target.pathname=path==="/" ? "/admin" : "/admin"+path;
   const respond=()=>adminPath ? NextResponse.next({request}) : NextResponse.rewrite(target,{request});
@@ -57,6 +62,7 @@ export async function proxy(request) {
 async function refreshSession(request,respond) {
   const config = supabaseConfig();
   let response = respond();
+  response.headers.set("X-Robots-Tag","noindex, nofollow");
   if (!config) return response;
 
   const supabase = createServerClient(config.url, config.key, {
@@ -72,6 +78,7 @@ async function refreshSession(request,respond) {
     },
   });
   await supabase.auth.getClaims();
+  response.headers.set("X-Robots-Tag","noindex, nofollow");
   response.headers.set("Cache-Control", "private, no-store");
   return response;
 }

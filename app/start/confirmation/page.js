@@ -4,6 +4,8 @@ import { notificationDb } from "../../../lib/notifications/server";
 import PaymentInstructions from "../../payment-instructions";
 import RouteShell from "../../route-shell";
 
+export const metadata={title:"Գրանցումը հաստատված է",robots:{index:false,follow:false}};
+
 export default async function Confirmation() {
   const ticket=(await cookies()).get("siteon_onboarding")?.value;
   const db=notificationDb();

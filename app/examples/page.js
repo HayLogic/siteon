@@ -1,5 +1,8 @@
 import RouteShell from "../route-shell";
 import c from "../copy.json";
+import { marketingMetadata } from "../marketing-seo";
+
+export const metadata=marketingMetadata("/examples","Կայքերի օրինակներ","Դիտեք փոքր բիզնեսների համար siteon.am-ի կայքերի օրինակները։");
 
 export default function Examples() {
   return <RouteShell title={c.headings[6]} back="/#examples">
