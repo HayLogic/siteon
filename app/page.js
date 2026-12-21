@@ -87,7 +87,7 @@ export default function Home() {
       <section className="section tinted" id="faq"><div className="wrap narrow"><h2>{c.headings[9]}</h2><div className="faqs">{c.faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={19}/></summary><p>{a}</p></details>)}</div><a className="text-link" href="/faq">{c.faqCopy.Link}</a></div></section>
       <section className="section wrap"><div className="final-cta"><h2>{c.cta.H2}</h2><p>{c.cta.Subtitle}</p><div className="hero-buttons"><Start/><a className="button secondary" href={process.env.NEXT_PUBLIC_WHATSAPP_URL || "/start?contact=whatsapp"}><MessageCircle size={17}/>{c.cta["Secondary button"]}</a></div></div></section>
     </main>
-    <footer className="wrap footer"><Brand/><nav aria-label="Ստորին ընտրացանկ">{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><span>© {new Date().getFullYear()} siteon.am</span></footer>
+    <footer className="wrap footer"><Brand/><nav aria-label="Ստորին ընտրացանկ">{[...links,["/terms","Պայմանագիր"],["/privacy","Գաղտնիություն"],["/contact","Կապ"]].map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><span>© {new Date().getFullYear()} siteon.am</span></footer>
     <div className="mobile-start"><div className="mobile-start-bar"><Start/></div></div>
   </>;
 }
