@@ -1,4 +1,5 @@
 "use client";
+import { FieldMark } from "../../../../../lib/forms/labels";
 
 import { useState, useTransition } from "react";
 import { moveLead } from "./actions";
@@ -35,7 +36,7 @@ export default function Board({stages,leads}) {
           </details>}
           {[["Փաթեթ","plan"],["Ոլորտ","industry"],["Instagram","instagram"],["Հասցե","address"]].map(([label,key])=>lead.intake?.[key] &&
             <p key={key}>{label} · {lead.intake[key]}</p>)}
-          <label className="sales-move">Փուլ<select value={lead.stage_id} disabled={pending} onChange={event=>relocate(lead.id,event.target.value)}>
+          <label className="sales-move"><span className="field-caption">Փուլ<FieldMark/></span><select value={lead.stage_id} disabled={pending} onChange={event=>relocate(lead.id,event.target.value)}>
             {stages.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}
           </select></label>
         </article>)}

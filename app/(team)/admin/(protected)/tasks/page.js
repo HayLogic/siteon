@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark } from "../../../../../lib/forms/labels";
+import { ActionForm } from "../../../../../lib/forms/feedback";
 import { requireAdmin } from "../../../../../lib/admin";
 import { date, records, requestStatuses, uuid } from "../../../../../lib/admin-format";
 import { addBuildTask, updateWorkItem } from "./actions";
@@ -34,15 +36,15 @@ export default async function Tasks({searchParams}) {
     {result === "saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
     {result === "error" && <p role="alert">Չհաջողվեց պահպանել փոփոխությունը։</p>}
     <details className="card"><summary>Ավելացնել կայքի կառուցման առաջադրանք</summary>
-      <form className="admin-form" action={addBuildTask}>
-        <label>Հաճախորդ<select name="client" required>{clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-        <label>Առաջադրանք<input name="summary" maxLength={500} required /></label>
-        <label>Մենեջեր<select name="manager"><option value="">Չնշանակված</option>{team.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
-        <label>Վերջնաժամկետ (Երևանի ժամով)<input name="due" type="datetime-local" required /></label>
+      <ActionForm className="admin-form" action={addBuildTask}><FormLegend/>
+        <label><span className="field-caption">Հաճախորդ<FieldMark required/></span><select name="client" required>{clients.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+        <label><span className="field-caption">Առաջադրանք<FieldMark required/></span><input name="summary" maxLength={500} required /></label>
+        <label><span className="field-caption">Մենեջեր<FieldMark/></span><select name="manager"><option value="">Չնշանակված</option>{team.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+        <label><span className="field-caption">Վերջնաժամկետ (Երևանի ժամով)<FieldMark required/></span><input name="due" type="datetime-local" required /></label>
         <button className="button primary">Ավելացնել առաջադրանք</button>
-      </form>
+      </ActionForm>
     </details>
-    <form className="admin-filters" action="/admin/tasks"><label>Զտել ըստ մենեջերի<select name="manager" defaultValue={manager}><option value="">Բոլորը</option>{team.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="button secondary">Զտել</button></form>
+    <form className="admin-filters" action="/admin/tasks"><FormLegend/><label><span className="field-caption">Զտել ըստ մենեջերի<FieldMark/></span><select name="manager" defaultValue={manager}><option value="">Բոլորը</option>{team.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button className="button secondary">Զտել</button></form>
     <div className="admin-grid">{queue.map(item=>{
       const overdue = item.due_at && Date.parse(item.due_at)<now && !["done","closed"].includes(item.status);
       return <article key={`${item.type}:${item.id}`} className={`card${overdue?" admin-overdue":""}`}>
@@ -51,10 +53,10 @@ export default async function Tasks({searchParams}) {
         <p>{team.find(u=>u.id===item.manager_id)?.name || "Չնշանակված"} · {date(item.due_at,true)}</p>
         {overdue && <strong className="admin-overdue-label">Ժամկետանց</strong>}
         {item.kind==="payment_review" ? <a className="text-link" href="/admin/billing?status=awaiting">Բացել վճարումները →</a> :
-        <form className="admin-form" action={updateWorkItem.bind(null,item.id,item.type,manager)}>
-          <label>Կարգավիճակ<select name="status" defaultValue={item.status}>{Object.entries(statuses[item.type]).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+        <ActionForm className="admin-form" action={updateWorkItem.bind(null,item.id,item.type,manager)}><FormLegend/>
+          <label><span className="field-caption">Կարգավիճակ<FieldMark required/></span><select required name="status" defaultValue={item.status}>{Object.entries(statuses[item.type]).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
           <button className="button secondary">Պահպանել</button>
-        </form>}
+        </ActionForm>}
       </article>;
     })}</div>
     {!queue.length && <p>Առաջադրանքներ չկան։</p>}

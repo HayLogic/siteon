@@ -9,7 +9,8 @@ export async function startSupport(client,form) {
   const member = String(form.get("member") ?? "");
   if (!uuid.test(client)) redirect("/admin/clients");
   const result = role==="superadmin" && uuid.test(member) && await db.rpc("start_support_session",{client,member});
-  redirect(result && !result.error?"/admin/support":`/admin/clients/${client}?result=error`);
+  if (!result || result.error) return {errors:{member:"Այս հաշվով դիտումը հասանելի չէ։"}};
+  redirect("/admin/support");
 }
 
 export async function endSupport(workspace) {

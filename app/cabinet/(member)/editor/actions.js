@@ -8,6 +8,10 @@ export async function requestChange(workspace,site,form) {
   const {db,role}=await cabinetWorkspace(workspace);
   const dest=cabinetUrl("/editor",workspace,site);
   if (role!=="owner" || !uuid.test(site)) redirect(dest+"&status=error");
-  const {error}=await db.rpc("cabinet_request_change",{tenant:site,message:String(form.get("message")??"")});
-  redirect(dest+"&status="+(error?.code==="PT429"?"limit":error?"error":"saved"));
+  const message=String(form.get("message")??"").trim();
+  if (!message || message.length>2000) return {errors:{message:"Մուտքագրեք նկարագրությունը՝ մինչև 2000 նիշ։"}};
+  const {error}=await db.rpc("cabinet_request_change",{tenant:site,message});
+  if (error?.code==="PT429") return {message:"Փոփոխության հարցումների սահմանաչափը լրացել է։"};
+  if (error) return {message:"Չհաջողվեց ուղարկել հարցումը։"};
+  redirect(dest+"&status=saved");
 }

@@ -10,9 +10,11 @@ import { uuid } from "../../../../lib/admin-format";
 export async function schedulePlan(workspace,subscription,form) {
   const {db,role}=await cabinetWorkspace(workspace);
   const plan=String(form.get("plan")??"");
-  const result=role==="owner" && uuid.test(subscription) && uuid.test(plan) &&
+  if (!uuid.test(plan)) return {errors:{plan:"Ընտրեք վավեր փաթեթ։"}};
+  const result=role==="owner" && uuid.test(subscription) &&
     await db.rpc("cabinet_schedule_plan",{subscription,plan});
-  redirect(cabinetUrl("/billing",workspace)+"&status="+(result&&!result.error?"saved":"error"));
+  if (!result || result.error) return {errors:{plan:"Փաթեթը չի կարող կիրառվել այս բաժանորդագրության համար։"}};
+  redirect(cabinetUrl("/billing",workspace)+"&status=saved");
 }
 
 export async function submitPayment(workspace,invoice,form) {
@@ -28,10 +30,10 @@ export async function submitPayment(workspace,invoice,form) {
   let path=null;
   if (file instanceof File && file.size) {
     const receipt=await readReceipt(file);
-    if (!receipt) redirect(billing+"&payment=file");
+    if (!receipt) return {errors:{receipt:"Ընտրեք մինչև 5 ՄԲ չափով JPEG, PNG, WebP կամ PDF ֆայլ։"}};
     path=userId+"/"+invoice+"/"+crypto.randomUUID();
     const uploaded=await storage?.upload(path,receipt.bytes,{contentType:receipt.type});
-    if (!uploaded || uploaded.error) redirect(billing+"&payment=error");
+    if (!uploaded || uploaded.error) return {errors:{receipt:"Չհաջողվեց վերբեռնել անդորրագիրը։"}};
   }
   const {error}=await db.rpc("submit_payment_review",{invoice,receipt:path});
   if (error) {

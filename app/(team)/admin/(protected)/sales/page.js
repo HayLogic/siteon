@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark,FieldHint } from "../../../../../lib/forms/labels";
+import { ActionForm } from "../../../../../lib/forms/feedback";
 import { requireAdmin } from "../../../../../lib/admin";
 import { records } from "../../../../../lib/admin-format";
 import { newLead } from "./actions";
@@ -16,12 +18,12 @@ export default async function Sales({searchParams}) {
     {result==="saved" && <p role="status">Հայտը պահպանված է։</p>}
     {result==="error" && <p role="alert">Չհաջողվեց ավելացնել հայտը։ Ստուգեք հեռախոսահամարը։</p>}
     <details className="card"><summary>Ավելացնել հայտ</summary>
-      <form className="admin-form" action={newLead}>
-        <label>Անուն կամ բիզնես<input name="name" required maxLength={120}/></label>
-        <label>Հեռախոս<input type="tel" name="phone" required maxLength={30}/></label>
-        <label>Էլ․ փոստ<input type="email" name="email" maxLength={254}/></label>
+      <ActionForm className="admin-form" action={newLead}><FormLegend/>
+        <label><span className="field-caption">Անուն կամ բիզնես<FieldMark required/></span><input name="name" required maxLength={120}/></label>
+        <label><span className="field-caption">Հեռախոս<FieldMark required/></span><input type="tel" name="phone" required maxLength={30}/><FieldHint format="phone"/></label>
+        <label><span className="field-caption">Էլ․ փոստ<FieldMark/></span><input type="email" name="email" maxLength={254}/><FieldHint format="email"/></label>
         <button className="button primary">Պահպանել հայտը</button>
-      </form>
+      </ActionForm>
     </details>
     <Board stages={stages} leads={leads} />
   </>;

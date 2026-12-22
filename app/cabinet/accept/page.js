@@ -1,11 +1,12 @@
 "use client";
+import { FormLegend,FieldMark } from "../../../lib/forms/labels";
 
-import { useActionState,useEffect,useState } from "react";
+import { useEffect,useState } from "react";
+import { ActionForm } from "../../../lib/forms/feedback";
 import { acceptInvite } from "./actions";
 
 export default function Accept() {
   const [link,setLink]=useState(null);
-  const [state,action,pending]=useActionState((_,form)=>acceptInvite(form),null);
   useEffect(()=>{
     const url=new URL(window.location.href);
     const hash=new URLSearchParams(url.hash.slice(1));
@@ -15,13 +16,12 @@ export default function Accept() {
   },[]);
   return <main className="cabinet-login"><section className="card">
     <h1>Ընդունել հրավերը</h1>
-    {link?<form className="cabinet-form" action={action}>
+    {link?<ActionForm className="cabinet-form" action={acceptInvite}><FormLegend/>
       <input type="hidden" name="invite" value={link.invite}/>
       <input type="hidden" name="hash" value={link.hash}/><input type="hidden" name="type" value={link.type}/>
       <input type="hidden" name="access" value={link.access}/><input type="hidden" name="refresh" value={link.refresh}/>
-      {link.newUser && <label>Նոր գաղտնաբառ<input name="password" type="password" required minLength={12} maxLength={1024} autoComplete="new-password"/></label>}
-      {state?.error && <p role="alert">Չհաջողվեց ընդունել հրավերը։ Ստուգեք հղումն ու հաշիվը։</p>}
-      <button className="button primary" disabled={pending}>Ընդունել հրավերը</button>
-    </form>:<p>Բացեք հրավերի հղումը էլ․ նամակից։</p>}
+      {link.newUser && <label><span className="field-caption">Նոր գաղտնաբառ<FieldMark required/></span><input name="password" type="password" required minLength={12} maxLength={1024} autoComplete="new-password"/></label>}
+      <button className="button primary">Ընդունել հրավերը</button>
+    </ActionForm>:<p>Բացեք հրավերի հղումը էլ․ նամակից։</p>}
   </section></main>;
 }

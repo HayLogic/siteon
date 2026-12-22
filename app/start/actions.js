@@ -4,6 +4,7 @@ import { dispatchNotifications,notificationDb } from "../../lib/notifications/se
 
 import { cookies,headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { emailValid,phoneValid,requiredError,versionValid } from "../../lib/forms/fields";
 import { uuid } from "../../lib/admin-format";
 
 import { requestFingerprint, verifyTurnstile } from "../../lib/turnstile";
@@ -28,23 +29,26 @@ export async function submitStart(form) {
   const address = field("address").slice(0,250);
   const tracking = utmValues(form);
 
-  function result(status) {
-    redirect(`/start?${new URLSearchParams({ ...tracking, result:status })}`);
+  if (!db || !secret || !expectedHost) return {message:"Գրանցումը ժամանակավորապես հասանելի չէ։"};
+  const errors={};
+  if (!name || name.length>120) errors.name=name?"Օգտագործեք մինչև 120 նիշ։":requiredError;
+  if (!phoneValid(phone)) errors.phone=phone?"Մուտքագրեք վավեր հեռախոսահամար։":requiredError;
+  if (!emailValid(email)) errors.email=email?"Մուտքագրեք վավեր էլ․ հասցե։":requiredError;
+  if (!agreed || !versionValid(version)) errors.accepted="Կարդացեք և ընդունեք հրապարակված պայմանագիրը։";
+  if (field("consent")!=="yes" || !versionValid(accepted_privacy)) errors.consent="Հաստատեք գաղտնիության համաձայնությունը։";
+  if (!uuid.test(requestId)) return {message:"Թարմացրեք էջը և նորից փորձեք։"};
+  if (Object.keys(errors).length) return {errors};
+  if (!token || token.length>2048 || !await verifyTurnstile(token,expectedHost,"siteon_start")) {
+    return {errors:{verification:"Կրկնեք անվտանգության ստուգումը։"}};
   }
-
-  if (!db || !secret || !expectedHost) result("unavailable");
-  if (!agreed || !uuid.test(requestId) || !/^[A-Za-z0-9._-]{1,40}$/.test(version) || !/^[A-Za-z0-9._-]{1,40}$/.test(accepted_privacy) || !name || name.length>120 || !/^\+?[0-9 ()-]{7,30}$/.test(phone)
-    || !/^\+?[0-9]{7,15}$/.test(phone.replace(/[ ()-]/g,"")) || !email || email.length>254
-    || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || field("consent")!=="yes") result("invalid");
-  if (!token || token.length>2048) result("captcha");
-
-  if (!await verifyTurnstile(token,expectedHost,"siteon_start")) result("captcha");
   const fingerprint = requestFingerprint(await headers());
   const {data:ticket,error} = await db.rpc("register_start_offer",{
     request_id:requestId,lead_name:name,lead_phone:phone,lead_email:email,tracking,
     details:{industry,instagram,address,consent_at:new Date().toISOString()},fingerprint,version,agreed,accepted_privacy,
   });
-  if (error) result(error.code==="PT429"?"limited":"unavailable");
+  if (error?.code==="PT429") return {errors:{phone:"Չափազանց շատ հայտեր։ Փորձեք ավելի ուշ։"}};
+  if (error?.code==="22023") return {message:"Թարմացրեք էջը և ստուգեք հրապարակված պայմանագիրն ու գաղտնիության քաղաքականությունը։"};
+  if (error) return {message:"Գրանցումը ժամանակավորապես հասանելի չէ։"};
   const jar=await cookies();
   jar.set("siteon_onboarding",ticket,{httpOnly:true,sameSite:"lax",secure:(await headers()).get("x-forwarded-proto")==="https",
     path:"/start",maxAge:7*86400});

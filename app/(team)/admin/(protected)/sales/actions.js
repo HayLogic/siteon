@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../../../../lib/admin";
+import { emailValid,phoneValid,requiredError } from "../../../../../lib/forms/fields";
 import { uuid } from "../../../../../lib/admin-format";
 
 export async function newLead(form) {
@@ -10,9 +11,14 @@ export async function newLead(form) {
   const lead_name = String(form.get("name") ?? "").trim();
   const lead_phone = String(form.get("phone") ?? "").trim();
   const lead_email = String(form.get("email") ?? "").trim();
-  const valid = lead_name && lead_name.length<=120 && lead_phone.length<=30 && lead_email.length<=254;
-  const result = valid && await db.rpc("add_sales_lead",{lead_name,lead_phone,lead_email});
-  redirect(`/admin/sales?result=${result && !result.error ? "saved" : "error"}`);
+  const errors={};
+  if (!lead_name || lead_name.length>120) errors.name=lead_name?"Օգտագործեք մինչև 120 նիշ։":requiredError;
+  if (!phoneValid(lead_phone)) errors.phone="Մուտքագրեք վավեր հեռախոսահամար։";
+  if (lead_email && !emailValid(lead_email)) errors.email="Մուտքագրեք վավեր էլ․ հասցե։";
+  if (Object.keys(errors).length) return {errors};
+  const {error}=await db.rpc("add_sales_lead",{lead_name,lead_phone,lead_email});
+  if (error) return {message:"Չհաջողվեց ավելացնել հայտը։"};
+  redirect("/admin/sales?result=saved");
 }
 
 export async function moveLead(lead,destination) {

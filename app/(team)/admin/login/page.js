@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark,FieldHint } from "../../../../lib/forms/labels";
+import { ActionForm } from "../../../../lib/forms/feedback";
 import { redirect } from "next/navigation";
 import { teamSession } from "../../../../lib/admin";
 import { supabaseConfig } from "../../../../lib/supabase/config";
@@ -15,11 +17,11 @@ export default async function Login({ searchParams }) {
       <h1>Թիմի մուտք</h1>
       {!configured && <p role="status">Մուտքի ծառայությունը դեռ կարգավորված չէ։</p>}
       {error && <p role="alert">Չհաջողվեց մուտք գործել։ Ստուգեք տվյալները և կրկին փորձեք։</p>}
-      <form className="admin-form" action={signIn}>
-        <label>Էլ․ փոստ<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
-        <label>Գաղտնաբառ<input name="password" type="password" autoComplete="current-password" maxLength={1024} required /></label>
+      <ActionForm className="admin-form" action={signIn}><FormLegend/>
+        <label><span className="field-caption">Էլ․ փոստ<FieldMark required/></span><input name="email" type="email" autoComplete="username" maxLength={254} required /><FieldHint format="email"/></label>
+        <label><span className="field-caption">Գաղտնաբառ<FieldMark required/></span><input name="password" type="password" autoComplete="current-password" maxLength={1024} required /></label>
         <button className="button primary" disabled={!configured}>Մուտք գործել</button>
-      </form>
+      </ActionForm>
     </div>
   </main>;
 }

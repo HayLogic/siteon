@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark } from "../../../../lib/forms/labels";
+import { ActionForm } from "../../../../lib/forms/feedback";
 import { cabinetUrl,cabinetWorkspace } from "../../../../lib/cabinet";
 import { amd,date,paymentStatuses,records } from "../../../../lib/admin-format";
 import PaymentInstructions from "../../../payment-instructions";
@@ -16,12 +18,12 @@ function InvoiceList({entries,empty,workspace,methods}) {
         <details><summary>Փոխանցման տվյալներ</summary><PaymentInstructions reference={item.reference_code} methods={methods}/></details>
         {latest?.status==="awaiting"?<p>Սպասում է հաստատման։</p>:<>
           {latest?.status==="rejected" && <p>Վճարումը չի հաստատվել։ Պատճառը՝ {latest.reason}</p>}
-          <form className="cabinet-form" action={submitPayment.bind(null,workspace,item.id)}>
-            <label>Անդորրագիր (ըստ ցանկության, JPEG, PNG, WebP կամ PDF, մինչև 5 ՄԲ)
-              <input type="file" name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf"/>
+          <ActionForm className="cabinet-form" action={submitPayment.bind(null,workspace,item.id)}><FormLegend/>
+            <label><span className="field-caption">Անդորրագիր (JPEG, PNG, WebP կամ PDF, մինչև 5 ՄԲ)
+              <FieldMark/></span><input type="file" name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf"/>
             </label>
             <button className="button secondary">Ես վճարել եմ</button>
-          </form>
+          </ActionForm>
         </>}
       </>}
       {invoice?.protocol==="https:" && <a className="text-link" href={invoice.href}>Բացել հաշիվը →</a>}
@@ -60,11 +62,11 @@ export default async function Billing({searchParams}) {
         <p>Պայմանագրի ավարտը՝ {date(s.contract_end)}</p><p>Հաջորդ գանձումը՝ {date(s.next_charge_at)}</p>
         {multiPlans && s.pending_plan_at && <p>Նոր փաթեթը՝ {plans.find(p=>p.id===s.pending_plan_id)?.name} · {date(s.pending_plan_at)}</p>}
         {multiPlans && role==="owner" && s.next_charge_at && ["active","unpaid","suspended"].includes(s.status) &&
-          <form className="cabinet-form" action={schedulePlan.bind(null,w,s.id)}>
-            <label>Փաթեթ հաջորդ գանձման համար<select name="plan" defaultValue={s.pending_plan_id||s.plan_id}>
+          <ActionForm className="cabinet-form" action={schedulePlan.bind(null,w,s.id)}><FormLegend/>
+            <label><span className="field-caption">Փաթեթ հաջորդ գանձման համար<FieldMark required/></span><select required name="plan" defaultValue={s.pending_plan_id||s.plan_id}>
               {plans.filter(p=>!s.site_id || Number(p.limits?.pages)>0).map(p=><option value={p.id} key={p.id}>{p.name} · {amd(p.price_amd)}</option>)}</select></label>
             <button className="button secondary">Փոխել փաթեթը</button>
-          </form>}
+          </ActionForm>}
       </section>):<p>Բաժանորդագրություն դեռ չկա։</p>}
       <section className="card"><h2>Հաշիվներ</h2><InvoiceList workspace={w} methods={methods} entries={invoices} empty="Հաշիվներ չկան։"/></section>
       <section className="card"><h2>Վճարումների պատմություն</h2><InvoiceList entries={history} empty="Վճարումներ չկան։"/></section>

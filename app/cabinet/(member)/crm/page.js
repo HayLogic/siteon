@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark,FieldHint } from "../../../../lib/forms/labels";
+import { ActionForm } from "../../../../lib/forms/feedback";
 import { cabinetUrl,cabinetWorkspace } from "../../../../lib/cabinet";
 import { records } from "../../../../lib/admin-format";
 import { sourceLabels,upgradeHint } from "../../../../lib/cabinet-crm";
@@ -28,13 +30,13 @@ export default async function CRM({searchParams}) {
     <h1>Հայտեր</h1>
     {Object.hasOwn(messages,q.status) && <p role={q.status==="saved"?"status":"alert"}>{messages[q.status]}</p>}
     <details className="card"><summary>Ավելացնել հայտ</summary>
-      <form className="cabinet-form" action={action.bind(null,"add")}>
-        <label>Անուն<input name="name" required maxLength={120}/></label>
-        <label>Հեռախոս<input name="phone" type="tel" required maxLength={30}/></label>
-        <label>Էլ․ փոստ<input name="email" type="email" maxLength={254}/></label>
-        <label>Աղբյուր<select name="source">{["call","instagram_dm","walk_in"].map(s=><option key={s} value={s}>{sourceLabels[s]}</option>)}</select></label>
+      <ActionForm className="cabinet-form" action={action.bind(null,"add")}><FormLegend/>
+        <label><span className="field-caption">Անուն<FieldMark required/></span><input name="name" required maxLength={120}/></label>
+        <label><span className="field-caption">Հեռախոս<FieldMark required/></span><input name="phone" type="tel" required maxLength={30}/><FieldHint format="phone"/></label>
+        <label><span className="field-caption">Էլ․ փոստ<FieldMark/></span><input name="email" type="email" maxLength={254}/><FieldHint format="email"/></label>
+        <label><span className="field-caption">Աղբյուր<FieldMark required/></span><select required name="source">{["call","instagram_dm","walk_in"].map(s=><option key={s} value={s}>{sourceLabels[s]}</option>)}</select></label>
         <button className="button primary">Ավելացնել</button>
-      </form>
+      </ActionForm>
     </details>
     {leads.some(lead=>lead.source==="shop") && <section className="card">
       <h2>Խանութի պատվերներ</h2>
@@ -46,16 +48,16 @@ export default async function CRM({searchParams}) {
     <div className="cabinet-stack">
       {(flags.crm_contacts || multiPlans) && <section className="card"><h2>Կոնտակտներ</h2>{flags.crm_contacts ?
         <><ul>{contacts.map(c=><li key={c.id}>{c.name} · {c.phone}</li>)}</ul>
-        <form className="cabinet-form" action={action.bind(null,"merge")}><label>Հեռախոս<input name="phone" type="tel" required/></label>
-          <button className="button secondary">Միավորել նույն հեռախոսահամարի գրառումները</button></form></>:<p>{upgradeHint}</p>}</section>}
+        <ActionForm className="cabinet-form" action={action.bind(null,"merge")}><FormLegend/><label><span className="field-caption">Հեռախոս<FieldMark required/></span><input name="phone" type="tel" required/><FieldHint format="phone"/></label>
+          <button className="button secondary">Միավորել նույն հեռախոսահամարի գրառումները</button></ActionForm></>:<p>{upgradeHint}</p>}</section>}
       {(flags.crm_source_stats || multiPlans) && <section className="card"><h2>Հայտերն ըստ աղբյուրի</h2>{flags.crm_source_stats ?
         <ul>{stats.map(s=><li key={s.source}>{sourceLabels[s.source] || s.source} · {s.total}</li>)}</ul>:<p>{upgradeHint}</p>}</section>}
       {(flags.crm_export || multiPlans) && <section className="card"><h2>CSV արտահանում</h2>{flags.crm_export?
         <a className="text-link" href={cabinetUrl("/crm/export",w)}>Ներբեռնել հայտերը</a>:<p>{upgradeHint}</p>}</section>}
       {role==="owner" && <section className="card"><h2>Հրավիրել աշխատակցի</h2>
         <p>Փաթեթի օգտատերերի սահմանաչափը՝ {flags.crm_users ?? 0}։</p>
-        <form className="cabinet-form" action={action.bind(null,"invite")}><label>Էլ․ փոստ<input name="email" type="email" maxLength={254} required/></label>
-          <button className="button secondary">Հրավիրել</button></form>
+        <ActionForm className="cabinet-form" action={action.bind(null,"invite")}><FormLegend/><label><span className="field-caption">Էլ․ փոստ<FieldMark required/></span><input name="email" type="email" maxLength={254} required/><FieldHint format="email"/></label>
+          <button className="button secondary">Հրավիրել</button></ActionForm>
       </section>}
     </div>
   </>;

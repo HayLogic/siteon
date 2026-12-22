@@ -147,3 +147,11 @@ h1 em{font-style:normal;color:var(--purple);display:block}
   .hero .orbit { display:none; }
   .hero .dashboard { box-shadow:0 8px 20px #33208022; }
 }
+
+.field-required,.field-error { color:#a51d2d; }
+.field-optional,.field-hint { color:inherit; opacity:.78; font-weight:400; font-size:.8rem; }
+.field-hint,.field-error { display:block; font-size:.82rem; overflow-wrap:anywhere; }
+.field-error:empty { display:none; }
+.form-legend { font-size:.82rem; grid-column:1/-1; flex-basis:100%; }
+[aria-invalid=true] { outline:1px solid #a51d2d; outline-offset:1px; }
+.start-consent .field-error { grid-column: 2; }
