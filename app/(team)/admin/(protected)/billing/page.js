@@ -1,3 +1,4 @@
+import { FormLegend,FieldMark } from "../../../../../lib/forms/labels";
 import { requireAdmin } from "../../../../../lib/admin";
 import { paymentStatuses,records } from "../../../../../lib/admin-format";
 import { InvoiceCards } from "./invoices";
@@ -20,8 +21,8 @@ export default async function Billing({ searchParams }) {
     {result==="rejected" && <p role="status">Վճարումը մերժվել է։ Հաճախորդը կստանա պատճառը։</p>}
     {result==="review-error" && <p role="alert">Չհաջողվեց ավարտել ստուգումը։ Ստուգեք տվյալներն ու հաշվի կարգավիճակը։</p>}
     {result==="error" && <p role="alert">Չհաջողվեց գրանցել վճարումը։ Ստուգեք գործարքի համարը։</p>}
-    <form className="admin-filters" action="/admin/billing">
-      <label>Կարգավիճակ<select name="status" defaultValue={status}>{Object.entries(statuses).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+    <form className="admin-filters" action="/admin/billing"><FormLegend/>
+      <label><span className="field-caption">Կարգավիճակ<FieldMark/></span><select name="status" defaultValue={status}>{Object.entries(statuses).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
       <button className="button secondary">Զտել</button>
     </form>
     <InvoiceCards invoices={invoices} editable/>

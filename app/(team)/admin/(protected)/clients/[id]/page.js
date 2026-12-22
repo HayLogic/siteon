@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark,FieldHint } from "../../../../../../lib/forms/labels";
+import { ActionForm } from "../../../../../../lib/forms/feedback";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import { amd, auditEntities, clientStatuses, date, industryNames, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
@@ -36,25 +38,25 @@ export default async function Client({ params, searchParams }) {
     <div className="admin-grid">
       <section className="card"><h2>Բիզնեսի տվյալներ</h2>
         <dl className="admin-data">{[["Ոլորտ",industryNames[client.industry] || client.industry],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
-        <form className="admin-form" action={saveClient.bind(null,id,"profile")}>
-          <label>Կարգավիճակ<select name="status" defaultValue={client.status}>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
-          <label>Մենեջեր<select name="manager" defaultValue={client.manager_id ?? ""}><option value="">Չնշանակված</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+        <ActionForm className="admin-form" action={saveClient.bind(null,id,"profile")}><FormLegend/>
+          <label><span className="field-caption">Կարգավիճակ<FieldMark required/></span><select required name="status" defaultValue={client.status}>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
+          <label><span className="field-caption">Մենեջեր<FieldMark/></span><select name="manager" defaultValue={client.manager_id ?? ""}><option value="">Չնշանակված</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
           <button className="button primary">Պահպանել</button>
-        </form>
+        </ActionForm>
       </section>
       {role==="superadmin" && members.length>0 && <section className="card"><h2>Աջակցություն</h2>
-        <form className="admin-form" action={startSupport.bind(null,id)}>
-          <label>Հաճախորդի հաշիվը<select name="member" required>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.users.name}</option>)}</select></label>
+        <ActionForm className="admin-form" action={startSupport.bind(null,id)}><FormLegend/>
+          <label><span className="field-caption">Հաճախորդի հաշիվը<FieldMark required/></span><select name="member" required>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.users.name}</option>)}</select></label>
           <button className="button secondary">Մուտք որպես հաճախորդ</button>
-        </form>
+        </ActionForm>
       </section>}
       <section className="card"><h2>Կայքեր</h2>{sites.length ? <ul className="admin-items">{sites.map(site => <li key={site.id}><a href={`/admin/sites/${site.id}`}>{site.name}</a><p>{site.custom_domain || `${site.subdomain}.siteon.am`} · {siteStatuses[site.status]}</p>{site.retain_until && <p>Տվյալների պահպանման ժամկետը՝ {date(site.retain_until)}</p>}</li>)}</ul> : <p>Կայքեր չկան։</p>}
-        <form className="admin-form" action={createSite.bind(null,id)}>
-          <label>Կայքի անուն<input name="name" defaultValue={client.name} required maxLength={120} /></label>
-          <label>Ենթադոմեն<input name="subdomain" required maxLength={63} pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" placeholder="example" /></label>
-          <label>Շաբլոն<select name="template" required>{templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+        <ActionForm className="admin-form" action={createSite.bind(null,id)}><FormLegend/>
+          <label><span className="field-caption">Կայքի անուն<FieldMark required/></span><input name="name" defaultValue={client.name} required maxLength={120} /></label>
+          <label><span className="field-caption">Ենթադոմեն<FieldMark required/></span><input name="subdomain" required maxLength={63} pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" placeholder="example" /><FieldHint format="subdomain"/></label>
+          <label><span className="field-caption">Շաբլոն<FieldMark required/></span><select name="template" required>{templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
           <button className="button primary">Ստեղծել կայք</button>
-        </form>
+        </ActionForm>
       </section>
       <section className="card"><h2>Բաժանորդագրություններ</h2>{subscriptions.length ? <ul className="admin-items">{subscriptions.map(sub => <li key={sub.id}>
         <strong>{sub.plan.name} · {amd(sub.price_amd)}</strong>
@@ -62,17 +64,17 @@ export default async function Client({ params, searchParams }) {
         <p>Հաջորդ գանձումը՝ {date(sub.next_charge_at)}</p>
         {sub.pending && <p>Նախատեսված փաթեթ՝ {sub.pending.name} · {date(sub.pending_plan_at)}</p>}
         {sub.next_charge_at && ["active","unpaid","suspended"].includes(sub.status) &&
-          <form className="admin-form" action={saveClient.bind(null,id,"plan")}>
+          <ActionForm className="admin-form" action={saveClient.bind(null,id,"plan")}><FormLegend/>
             <input type="hidden" name="subscription" value={sub.id} />
-            <label>Հաջորդ գանձման փաթեթը<select name="plan" defaultValue={sub.pending_plan_id || sub.plan_id}>{plans.filter(p=>p.code!=="crm_only" || !sub.site_id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <label><span className="field-caption">Հաջորդ գանձման փաթեթը<FieldMark required/></span><select required name="plan" defaultValue={sub.pending_plan_id || sub.plan_id}>{plans.filter(p=>p.code!=="crm_only" || !sub.site_id).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <button className="button secondary">Պահպանել փաթեթը</button>
-          </form>}
+          </ActionForm>}
       </li>)}</ul> : <p>Բաժանորդագրություններ չկան։</p>}</section>
       <section className="card"><h2>Վճարումներ</h2>{payments.length ? <ul className="admin-items">{payments.map(p=><li key={p.id}><strong>{amd(p.amount)} · {paymentStatuses[p.status]}</strong><p>{p.reference_code} · {date(p.due_at)}{p.paid_at && ` · ${date(p.paid_at)}`}{p.provider_ref && ` · ${p.provider_ref}`}</p></li>)}</ul> : <p>Վճարումներ չկան։</p>}</section>
       <section className="card"><h2>Փոփոխության հարցումներ</h2>{changes.length ? <ul className="admin-items">{changes.map(item=><li key={item.id}><strong>{item.text}</strong><p>{requestStatuses[item.status]} · {date(item.sla_due_at,true)}</p></li>)}</ul> : <p>Հարցումներ չկան։</p>}</section>
       <section className="card"><h2>Նշումներ</h2>
         {notes.length > 0 && <ul className="admin-items">{notes.map(note=><li key={note.id}><p>{note.text}</p><small>{note.author?.name || "—"} · {date(note.created_at,true)}</small></li>)}</ul>}
-        <form className="admin-form" action={saveClient.bind(null,id,"note")}><label>Նոր նշում<textarea name="text" required maxLength={2000} rows={3}/></label><button className="button secondary">Ավելացնել նշում</button></form>
+        <ActionForm className="admin-form" action={saveClient.bind(null,id,"note")}><FormLegend/><label><span className="field-caption">Նոր նշում<FieldMark required/></span><textarea name="text" required maxLength={2000} rows={3}/></label><button className="button secondary">Ավելացնել նշում</button></ActionForm>
       </section>
       <section className="card"><h2>Գործողությունների պատմություն</h2>{audit.length ? <ul className="admin-items">{audit.map(entry=><li key={entry.id}>
         <details><summary>{({insert:"Ավելացում",update:"Փոփոխություն",delete:"Ջնջում",support_started:"Հաճախորդի դիտման սկիզբ",support_ended:"Հաճախորդի դիտման ավարտ"})[entry.action] || entry.action} · {date(entry.at,true)}</summary>

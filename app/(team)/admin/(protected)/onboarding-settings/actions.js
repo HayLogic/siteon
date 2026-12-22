@@ -36,7 +36,7 @@ export async function saveOnboardingSettings(_,form) {
     !/^[0-9]{13,19}$/.test(fields.card_number.replace(/[ -]/g,"")))) {
     errors.card_number="Մուտքագրեք քարտի համար՝ 13–19 թվանշանով։";
   }
-  if (!bank && !fields.bank_account && !fields.card_number) {
+  if (![...bankFields,...cardFields].some(key=>fields[key])) {
     errors.bank_account ||= "Լրացրեք բանկային կամ քարտային փոխանցման տվյալները։";
   }
   if (Object.keys(errors).length) return {errors};

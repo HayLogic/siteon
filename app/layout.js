@@ -5,6 +5,7 @@ import "@fontsource/noto-sans-armenian/600.css";
 import "@fontsource/noto-sans-armenian/700.css";
 import "@fontsource/noto-sans-armenian/800.css";
 import "./style.css";
+import { FormFeedback } from "../lib/forms/feedback";
 import MarketingAnalytics from "./marketing-analytics";
 import { MarketingAttribution } from "./marketing-attribution";
 
@@ -17,7 +18,7 @@ export const metadata = {
 export default function Layout({ children }) {
   const ga=/^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA4_ID ?? "")?process.env.NEXT_PUBLIC_GA4_ID:null;
   const meta=/^\d+$/.test(process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "")?process.env.NEXT_PUBLIC_META_PIXEL_ID:null;
-  return <html lang="hy"><body>{children}<MarketingAttribution/>
+  return <html lang="hy"><body>{children}<FormFeedback/><MarketingAttribution/>
     {(ga || meta) && <MarketingAnalytics ga={ga} meta={meta}/>}
   </body></html>;
 }

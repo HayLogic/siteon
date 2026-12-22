@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark } from "../../../../lib/forms/labels";
+import { ActionForm } from "../../../../lib/forms/feedback";
 import CatalogEditor from "../../../../lib/shop/catalog-editor";
 import { editorCatalog } from "../../../../lib/shop/catalog";
 import { notFound } from "next/navigation";
@@ -35,8 +37,8 @@ export default async function Editor({searchParams}) {
     {page && <SiteEditor key={page.id} scope="cabinet" site={{id:site.id,name:site.name,industry:site.templates.industry,shop:shop?.catalog,workspaceId:workspace.id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}}
       page={page} pages={pages} schema={site.templates.blocks_schema}/>}
     <section className="card cabinet-spaced"><h2>Փոփոխության հարցում</h2><p>Այս ամիս մնացել է {remaining} հարցում։</p>
-      <form className="cabinet-form" action={requestChange.bind(null,workspace.id,site.id)}><label>Նկարագրեք փոփոխությունը<textarea name="message" required maxLength={2000}/></label>
-        <button className="button secondary" disabled={!remaining}>Ուղարկել հարցումը</button></form>
+      <ActionForm className="cabinet-form" action={requestChange.bind(null,workspace.id,site.id)}><FormLegend/><label><span className="field-caption">Նկարագրեք փոփոխությունը<FieldMark required/></span><textarea name="message" required maxLength={2000}/></label>
+        <button className="button secondary" disabled={!remaining}>Ուղարկել հարցումը</button></ActionForm>
     </section>
   </>;
 }

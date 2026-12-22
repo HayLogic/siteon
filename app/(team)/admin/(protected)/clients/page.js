@@ -1,3 +1,4 @@
+import { FormLegend,FieldMark } from "../../../../../lib/forms/labels";
 import { requireAdmin } from "../../../../../lib/admin";
 import { clientStatuses, records, uuid } from "../../../../../lib/admin-format";
 
@@ -37,11 +38,11 @@ export default async function Clients({ searchParams }) {
 
   return <>
     <h1>Հաճախորդներ</h1>
-    <form className="admin-filters" action="/admin/clients">
-      <label>Բիզնեսի անուն<input name="q" type="search" defaultValue={q} maxLength={100} /></label>
-      <label>Կարգավիճակ<select name="status" defaultValue={status}><option value="">Բոլորը</option>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
-      <label>Փաթեթ<select name="plan" defaultValue={plan}><option value="">Բոլորը</option>{plans.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-      <label>Մենեջեր<select name="manager" defaultValue={manager}><option value="">Բոլորը</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+    <form className="admin-filters" action="/admin/clients"><FormLegend/>
+      <label><span className="field-caption">Բիզնեսի անուն<FieldMark/></span><input name="q" type="search" defaultValue={q} maxLength={100} /></label>
+      <label><span className="field-caption">Կարգավիճակ<FieldMark/></span><select name="status" defaultValue={status}><option value="">Բոլորը</option>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
+      <label><span className="field-caption">Փաթեթ<FieldMark/></span><select name="plan" defaultValue={plan}><option value="">Բոլորը</option>{plans.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <label><span className="field-caption">Մենեջեր<FieldMark/></span><select name="manager" defaultValue={manager}><option value="">Բոլորը</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
       <button className="button primary">Զտել</button>
     </form>
     {!clients.length ? <p>Հաճախորդներ չեն գտնվել։</p> :

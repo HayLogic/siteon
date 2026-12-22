@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark } from "../../../../../lib/forms/labels";
+import { ActionForm } from "../../../../../lib/forms/feedback";
 import { amd,date,paymentStatuses } from "../../../../../lib/admin-format";
 import { manualPaymentMethods as methods } from "../../../../../lib/payment-methods";
 import { payInvoice,reviewInvoice } from "./actions";
@@ -13,11 +15,11 @@ export function InvoiceCards({invoices,editable=false}) {
     <p>Վճարման ամսաթիվ՝ {date(invoice.due_at)}</p>
     <p>Հաշվի կոդը՝ <strong>{invoice.reference_code}</strong></p>
     {invoice.status==="paid" && <p>{methods[invoice.provider]} · {invoice.provider_ref} · {date(invoice.paid_at,true)}</p>}
-    {editable && invoice.status==="pending" && (review?<ReviewForm invoice={invoice} review={review}/>:<form className="admin-form" action={payInvoice.bind(null,invoice.id)}>
-      <label>Վճարման եղանակ<select name="method" required>{Object.entries(methods).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Գործարքի համար<input name="reference" maxLength={160} required/></label>
+    {editable && invoice.status==="pending" && (review?<ReviewForm invoice={invoice} review={review}/>:<ActionForm className="admin-form" action={payInvoice.bind(null,invoice.id)}><FormLegend/>
+      <label><span className="field-caption">Վճարման եղանակ<FieldMark required/></span><select name="method" required>{Object.entries(methods).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+      <label><span className="field-caption">Գործարքի համար<FieldMark required/></span><input name="reference" maxLength={160} required/></label>
       <button className="button primary">Նշել որպես վճարված</button>
-    </form>)}
+    </ActionForm>)}
   </article>})}</div>;
 }
 
@@ -25,15 +27,15 @@ function ReviewForm({invoice,review}) {
   return <>
     <p><strong>Սպասում է հաստատման</strong></p>
     {review.receipt_path && <p><a className="text-link" href={`/admin/billing/receipt/${review.id}`} target="_blank" rel="noopener noreferrer">Բացել անդորրագիրը ↗</a></p>}
-    <form className="admin-form" action={reviewInvoice.bind(null,review.id)}>
-      <label>Վճարման եղանակ<select name="method">{Object.entries(methods).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-      <label>Գործարքի համար<input name="reference" maxLength={160} defaultValue={invoice.reference_code} required/></label>
-      <label>Նշում (ըստ ցանկության)<textarea name="note" maxLength={500}/></label>
+    <ActionForm className="admin-form" action={reviewInvoice.bind(null,review.id)}><FormLegend/>
+      <label><span className="field-caption">Վճարման եղանակ<FieldMark required/></span><select required name="method">{Object.entries(methods).map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
+      <label><span className="field-caption">Գործարքի համար<FieldMark required/></span><input name="reference" maxLength={160} defaultValue={invoice.reference_code} required/></label>
+      <label><span className="field-caption">Նշում<FieldMark/></span><textarea name="note" maxLength={500}/></label>
       <button className="button primary" name="decision" value="confirm">Հաստատել վճարումը</button>
-    </form>
-    <form className="admin-form" action={reviewInvoice.bind(null,review.id)}>
-      <label>Մերժման պատճառը<textarea name="note" maxLength={500} required/></label>
+    </ActionForm>
+    <ActionForm className="admin-form" action={reviewInvoice.bind(null,review.id)}><FormLegend/>
+      <label><span className="field-caption">Մերժման պատճառը<FieldMark required/></span><textarea name="note" maxLength={500} required/></label>
       <button className="button secondary" name="decision" value="reject">Մերժել</button>
-    </form>
+    </ActionForm>
   </>;
 }

@@ -1,3 +1,5 @@
+import { FormLegend,FieldMark } from "../../../../../lib/forms/labels";
+import { ActionForm } from "../../../../../lib/forms/feedback";
 import { notFound } from "next/navigation";
 import { cabinetUrl,cabinetWorkspace } from "../../../../../lib/cabinet";
 import { date,records,uuid } from "../../../../../lib/admin-format";
@@ -37,21 +39,21 @@ export default async function Lead({params,searchParams}) {
         <dl>{Object.entries(lead.utm||{}).map(([key,value])=><div key={key}><dt>{key}</dt><dd>{String(value)}</dd></div>)}</dl>
       </section>
       <section className="card"><h2>Նշումներ</h2>{notes.map(n=><p key={n.id}>{n.text} · {date(n.created_at,true)}</p>)}
-        <form className="cabinet-form" action={action.bind(null,"note")}><label>Նոր նշում<textarea required name="text" maxLength={2000}/></label>
-          <button className="button secondary">Ավելացնել նշումը</button></form></section>
+        <ActionForm className="cabinet-form" action={action.bind(null,"note")}><FormLegend/><label><span className="field-caption">Նոր նշում<FieldMark required/></span><textarea required name="text" maxLength={2000}/></label>
+          <button className="button secondary">Ավելացնել նշումը</button></ActionForm></section>
       <section className="card"><h2>Պատմություն</h2><ul>{history.map((h,i)=><li key={i}>{date(h.at,true)} · {h.action==="insert"?"Ստեղծվել է":"Փոփոխվել է"}
         {h.stage_id && " · "+(stages.find(s=>s.id===h.stage_id)?.name||"")}</li>)}</ul></section>
       {(flags.crm_tags || multiPlans) && <section className="card"><h2>Պիտակներ</h2>{flags.crm_tags?
-        <form className="cabinet-form" action={action.bind(null,"tags")}><label>Պիտակներ՝ բաժանված ստորակետով<input name="text" maxLength={500} defaultValue={lead.tags.join(", ")}/></label>
-          <button className="button secondary">Պահպանել</button></form>:<p>{upgradeHint}</p>}</section>}
+        <ActionForm className="cabinet-form" action={action.bind(null,"tags")}><FormLegend/><label><span className="field-caption">Պիտակներ՝ բաժանված ստորակետով<FieldMark/></span><input name="text" maxLength={500} defaultValue={lead.tags.join(", ")}/></label>
+          <button className="button secondary">Պահպանել</button></ActionForm>:<p>{upgradeHint}</p>}</section>}
       {(flags.crm_reminders || multiPlans) && <section className="card"><h2>Հիշեցումներ</h2>{flags.crm_reminders?
         <>{tasks.map(task=><div key={task.id}><p>{task.text} · {date(task.due_at,true)}</p>
           {!task.done && <form action={action.bind(null,"complete")}><input type="hidden" name="task" value={task.id}/><button className="button secondary">Ավարտել</button></form>}</div>)}
-        <form className="cabinet-form" action={action.bind(null,"reminder")}>
-          <label>Հիշեցում<input name="text" maxLength={500} required/></label>
-          <label>Ժամկետ (Երևանի ժամով)<input name="due" type="datetime-local" required/></label>
+        <ActionForm className="cabinet-form" action={action.bind(null,"reminder")}><FormLegend/>
+          <label><span className="field-caption">Հիշեցում<FieldMark required/></span><input name="text" maxLength={500} required/></label>
+          <label><span className="field-caption">Ժամկետ (Երևանի ժամով)<FieldMark required/></span><input name="due" type="datetime-local" required/></label>
           <button className="button secondary">Ավելացնել հիշեցում</button>
-        </form></>:<p>{upgradeHint}</p>}</section>}
+        </ActionForm></>:<p>{upgradeHint}</p>}</section>}
     </div>
   </>;
 }
