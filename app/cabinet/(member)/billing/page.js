@@ -2,6 +2,8 @@ import { FormLegend,FieldMark } from "../../../../lib/forms/labels";
 import { ActionForm } from "../../../../lib/forms/feedback";
 import { cabinetUrl,cabinetWorkspace } from "../../../../lib/cabinet";
 import { amd,date,paymentStatuses,records } from "../../../../lib/admin-format";
+import { billingPeriod,periodLabel } from "../../../../lib/billing-period";
+import BillingSchedule from "../../../billing-schedule";
 import PaymentInstructions from "../../../payment-instructions";
 import { schedulePlan,submitPayment } from "./actions";
 
@@ -13,6 +15,7 @@ function InvoiceList({entries,empty,workspace,methods}) {
     return <li key={item.id}>
       <strong>{amd(item.amount)} · {paymentStatuses[item.status]}</strong>
       <p>{item.status==="paid"?"Վճարվել է":"Վճարման ժամկետը"}՝ {date(item.paid_at||item.due_at)}</p>
+      {item.period_start && <p>Սպասարկման շրջանը՝ {periodLabel(item.period_start,item.period_end)}</p>}
       <p>Հաշվի կոդը՝ {item.reference_code}</p>
       {item.status==="pending" && <>
         <details><summary>Փոխանցման տվյալներ</summary><PaymentInstructions reference={item.reference_code} methods={methods}/></details>
@@ -38,12 +41,12 @@ export default async function Billing({searchParams}) {
   const w=workspace.id;
   const multiPlans=records(await db.rpc("cabinet_multi_plans"));
   const [subscriptions,plans,invoices,history,methods]=(await Promise.all([
-    db.from("subscriptions").select("id,site_id,status,plan_id,pending_plan_id,pending_plan_at,contract_end,next_charge_at,price_amd,plan:plans!subscriptions_plan_id_fkey(name),sites(name)")
+    db.from("subscriptions").select("id,site_id,status,plan_id,pending_plan_id,pending_plan_at,contract_end,next_charge_at,billing_anchor_day,postpaid,price_amd,plan:plans!subscriptions_plan_id_fkey(name),sites(name)")
       .eq("workspace_id",w).order("created_at",{ascending:false}),
     multiPlans?db.from("plans").select("id,name,price_amd,limits").order("price_amd"):{data:[]},
-    db.from("payments").select("id,amount,status,due_at,paid_at,invoice_url,reference_code,payment_reviews(status,reason,created_at)").eq("workspace_id",w)
+    db.from("payments").select("id,amount,status,due_at,paid_at,period_start,period_end,invoice_url,reference_code,payment_reviews(status,reason,created_at)").eq("workspace_id",w)
       .neq("status","paid").order("due_at",{ascending:false}).limit(100),
-    db.from("payments").select("id,amount,status,due_at,paid_at,invoice_url,reference_code").eq("workspace_id",w)
+    db.from("payments").select("id,amount,status,due_at,paid_at,period_start,period_end,invoice_url,reference_code").eq("workspace_id",w)
       .eq("status","paid").order("paid_at",{ascending:false}).limit(100),
     db.rpc("cabinet_transfer_settings",{workspace:w}),
   ])).map(records);
@@ -59,7 +62,12 @@ export default async function Billing({searchParams}) {
       {subscriptions.length?subscriptions.map(s=><section className="card" key={s.id}>
         <h2>{s.sites?.name || s.plan?.name}</h2>
         <p>Փաթեթ՝ {s.plan?.name || "—"} · {amd(s.price_amd)}</p>
-        <p>Պայմանագրի ավարտը՝ {date(s.contract_end)}</p><p>Հաջորդ գանձումը՝ {date(s.next_charge_at)}</p>
+        <p>Պայմանագրի ավարտը՝ {date(s.contract_end)}</p><BillingSchedule subscription={s}/>
+        {billingPeriod(s)?.upcoming && ["active","unpaid","suspended"].includes(s.status) && <section aria-label="Առաջիկա վճարում">
+          <h3>Առաջիկա վճարում՝ {amd(plans.find(plan=>plan.id===s.pending_plan_id && s.pending_plan_at<=s.next_charge_at)?.price_amd ?? s.price_amd)}</h3>
+          <p>Վճարեք հաշիվը ստանալուց հետո։ Հաշվի կոդը կհայտնվի կաբինետում։</p>
+          <PaymentInstructions methods={methods}/>
+        </section>}
         {multiPlans && s.pending_plan_at && <p>Նոր փաթեթը՝ {plans.find(p=>p.id===s.pending_plan_id)?.name} · {date(s.pending_plan_at)}</p>}
         {multiPlans && role==="owner" && s.next_charge_at && ["active","unpaid","suspended"].includes(s.status) &&
           <ActionForm className="cabinet-form" action={schedulePlan.bind(null,w,s.id)}><FormLegend/>
