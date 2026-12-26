@@ -2,8 +2,6 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { notificationDb } from "../../../lib/notifications/server";
-import PaymentInstructions from "../../payment-instructions";
-import RouteShell from "../../route-shell";
 
 export const metadata={title:"Գրանցումը հաստատված է",robots:{index:false,follow:false}};
 
@@ -13,12 +11,13 @@ export default async function Confirmation() {
   if (!ticket || !db) redirect("/start");
   const {data}=await db.rpc("onboarding_confirmation",{ticket});
   if (!data) redirect("/start");
-  return <RouteShell title="Գրանցումը հաստատված է">
+  const whatsapp=URL.parse(process.env.NEXT_PUBLIC_WHATSAPP_URL || "");
+  if (whatsapp?.protocol==="https:") whatsapp.searchParams.set("text","Բարև, ես "+data.name+" եմ։ Կաբինետի մուտքի նամակը դեռ չեմ ստացել։");
+  return <main className="section wrap route">
     <span hidden data-registration-completed={createHash("sha256").update(ticket).digest("hex")}/>
-    <p>Ստուգեք էլ․ փոստը՝ կաբինետի հրավերն ընդունելու համար։ Մենեջերը կկապվի ձեզ հետ կայքի պատրաստման համար։</p>
-    {data.status==="paid"?<p>Առաջին վճարումը հաստատված է։</p>:<section className="card start-form">
-      <h2>Առաջին վճարում</h2><p>Վճարման ենթակա գումարը՝ {data.amount} ֏։</p>
-      <PaymentInstructions methods={data.instructions} reference={data.reference}/>
-    </section>}
-  </RouteShell>;
+    <h1>Գրանցումը հաստատված է։</h1>
+    <p>Ստուգեք ձեր էլ. փոստը՝ կաբինետ մուտք գործելու համար։</p>
+    <p>Եթե նամակը 10 րոպեում չի եկել, ստուգեք «Սպամ» թղթապանակը կամ գրեք մեզ</p>
+    {whatsapp?.protocol==="https:" && <a className="button secondary" href={whatsapp.href}>WhatsApp</a>}
+  </main>;
 }
