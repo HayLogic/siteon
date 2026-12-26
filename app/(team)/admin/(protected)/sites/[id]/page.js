@@ -1,9 +1,11 @@
+import { ActionForm } from "../../../../../../lib/forms/feedback";
+import { FieldMark,FormLegend,FieldHint } from "../../../../../../lib/forms/labels";
 import CatalogEditor from "../../../../../../lib/shop/catalog-editor";
 import { editorCatalog } from "../../../../../../lib/shop/catalog";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import { date, records, siteStatuses, uuid } from "../../../../../../lib/admin-format";
-import { changeSite } from "../actions";
+import { changeSite,sendForReview } from "../actions";
 import { editorPublicUrl } from "../../../../../../lib/editor/public-url";
 import SiteEditor from "../../../../../../lib/editor/editor";
 
@@ -26,6 +28,7 @@ export default async function Site({ params, searchParams }) {
   if (requested && !home) notFound();
 
   const shop=await editorCatalog(db,id,site.templates.industry);
+  const onboarding=records(await db.rpc("onboarding_progress",{client:site.workspace_id}));
   return <>
     <a className="text-link" href={`/admin/clients/${site.workspace_id}`}>← Հաճախորդի տվյալներ</a>
     <h1>{site.name}</h1><p>{site.templates.name} · {site.subdomain}.siteon.am · {siteStatuses[site.status]}</p>
@@ -34,6 +37,12 @@ export default async function Site({ params, searchParams }) {
     <div className="admin-inline">
       <form action={changeSite.bind(null,id,site.status==="suspended"?"unsuspend":"suspend")}><button className="button secondary">{site.status==="suspended"?"Վերագործարկել":"Կասեցնել"}</button></form>
     </div>
+    {onboarding?.site===id && onboarding.stage>=2 && onboarding.stage<4 && <section className="card">
+      <ActionForm className="admin-form" action={sendForReview.bind(null,id)}>
+        <FormLegend/><label>Ենթադոմեն<FieldMark required/><input name="subdomain" defaultValue={site.subdomain} required maxLength={63}/><FieldHint format="subdomain"/></label>
+        <button className="button primary">Ուղարկել կայքը հաստատման</button>
+      </ActionForm>
+    </section>}
     {shop && <CatalogEditor key={id} scope="admin" site={id} workspace={site.workspace_id} {...shop}/>}
     {home && <SiteEditor key={home.id+`:${restored||""}`} scope="admin"
       site={{id,name:site.name,industry:site.templates.industry,industryName:site.templates.name,shop:shop?.catalog,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}

@@ -1,3 +1,4 @@
+import { onboardingStages } from "../../../../../../lib/onboarding";
 import { industryLabel,readIndustryCatalog,suggestedTemplate } from "../../../../../../lib/industry-catalog";
 import { FormLegend,FieldMark,FieldHint } from "../../../../../../lib/forms/labels";
 import { ActionForm } from "../../../../../../lib/forms/feedback";
@@ -30,9 +31,16 @@ export default async function Client({ params, searchParams }) {
   ])).map(records);
 
   const catalog=await readIndustryCatalog();
+  const onboarding=records(await db.rpc("onboarding_progress",{client:id}));
   return <>
     <a className="text-link" href="/admin/clients">← Հաճախորդներ</a>
     <h1>{client.name}</h1>
+    {onboarding && <section className="card"><h2>Գրանցման ընթացքը</h2>
+      <ol>{onboardingStages.map((label,index)=><li key={label} aria-current={index===onboarding.stage?"step":undefined}>
+        {index===onboarding.stage?<strong>{label}</strong>:label}
+      </li>)}</ol>
+      {onboarding.site && <a href={"/admin/sites/"+onboarding.site}>Բացել կայքի սևագիրը</a>}
+    </section>}
     {result === "saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
     {result === "duplicate" && <p role="alert">Այս ենթադոմենն արդեն օգտագործվում է։</p>}
     {result === "error" && <p role="alert">Չհաջողվեց պահպանել փոփոխությունը։</p>}

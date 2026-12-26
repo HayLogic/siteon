@@ -39,3 +39,15 @@ export async function changeSite(site, action, form) {
   const restored = saved && action === "restore" ? "&restored=" + crypto.randomUUID() : "";
   redirect(`/admin/sites/${site}?result=${saved ? "saved" : "error"}${restored}`);
 }
+
+export async function sendForReview(site,form) {
+  const {db}=await requireAdmin();
+  const slug=String(form.get("subdomain")??"").trim().toLowerCase();
+  if (!uuid.test(site)) return {message:"Կայքը չի գտնվել։"};
+  if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(slug)) return {errors:{subdomain:"Մուտքագրեք վավեր ենթադոմեն։"}};
+  const {error}=await db.rpc("mark_onboarding_site_ready",{tenant:site,slug});
+  if (error?.code==="23505") return {errors:{subdomain:"Ենթադոմենն արդեն օգտագործվում է։"}};
+  if (error?.code==="PT422") return {message:"Փոխարինեք օրինակային տեքստերը նախքան ուղարկելը։"};
+  if (error) return {message:"Տվյալները դեռ պատրաստ չեն ստուգման։"};
+  redirect("/admin/sites/"+site+"?result=saved");
+}
