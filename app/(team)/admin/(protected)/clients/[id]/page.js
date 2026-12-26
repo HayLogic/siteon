@@ -5,6 +5,7 @@ import { FormLegend,FieldMark,FieldHint } from "../../../../../../lib/forms/labe
 import { ActionForm } from "../../../../../../lib/forms/feedback";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
+import BillingSchedule from "../../../../../billing-schedule";
 import { amd, auditEntities, clientStatuses, date, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
 import { startSupport } from "../../../support/actions";
 import { createSite } from "../../sites/actions";
@@ -73,7 +74,7 @@ export default async function Client({ params, searchParams }) {
       <section className="card"><h2>Բաժանորդագրություններ</h2>{subscriptions.length ? <ul className="admin-items">{subscriptions.map(sub => <li key={sub.id}>
         <strong>{sub.plan.name} · {amd(sub.price_amd)}</strong>
         <p>Պայմանագիր՝ {date(sub.contract_start)} – {date(sub.contract_end)}</p>
-        <p>Հաջորդ գանձումը՝ {date(sub.next_charge_at)}</p>
+        <BillingSchedule subscription={sub}/>
         {sub.pending && <p>Նախատեսված փաթեթ՝ {sub.pending.name} · {date(sub.pending_plan_at)}</p>}
         {sub.next_charge_at && ["active","unpaid","suspended"].includes(sub.status) &&
           <ActionForm className="admin-form" action={saveClient.bind(null,id,"plan")}><FormLegend/>

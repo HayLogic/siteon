@@ -41,6 +41,7 @@ export default async function StartPage({ searchParams }) {
       <h2>{c.offer.title}</h2>
       <p>{c.offer.setup}</p>
       <p><strong>{offer ? Number(offer.price).toLocaleString("en-US")+" ֏ / ամիս" : c.offer.price}</strong> · {c.offer.subline}</p>
+      <p>{c.offer.paymentTiming}</p>
     </section>
     {result && <p role="alert">{resultMessages[result]}</p>}
     {enabled && <ActionForm id="start-registration" className="card start-form" action={submitStart}><FormLegend/>

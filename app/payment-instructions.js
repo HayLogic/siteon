@@ -4,7 +4,7 @@ import CopyAccount from "./start/confirmation/copy-account";
 export default function PaymentInstructions({reference, methods}) {
   const transfers=transferInstructions(methods);
   return <div className="start-form">
-    <p>Փոխանցման նպատակում նշեք՝ <strong>{reference}</strong></p>
+    {reference && <p>Փոխանցման նպատակում նշեք՝ <strong>{reference}</strong></p>}
     {transfers.map(({label,details,number})=><div key={label}>
       {number?<><p>{details}</p><CopyAccount label={label} value={number}/></>
         : <><strong>{label}</strong><p style={{whiteSpace:"pre-wrap"}}>{details}</p></>}
