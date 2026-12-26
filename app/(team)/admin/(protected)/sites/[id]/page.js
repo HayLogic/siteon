@@ -16,6 +16,10 @@ export default async function Site({ params, searchParams }) {
   if (!uuid.test(id)) notFound();
   const site = records(await db.from("sites").select("*,templates(name,industry,blocks_schema)").eq("id",id).maybeSingle());
   if (!site) notFound();
+  if (site.status==="archived") return <>
+    <a className="text-link" href={`/admin/clients/${site.workspace_id}`}>← Հաճախորդի տվյալներ</a>
+    <h1>{site.name}</h1><p>{siteStatuses.archived}</p>
+  </>;
   const [pages,versions,intakes,subscription] = (await Promise.all([
     db.from("pages").select("id,slug,locale,title,seo,blocks,revision").eq("site_id",id).order("order").order("id"),
     db.from("site_versions").select("id,created_at").eq("site_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(10),
@@ -35,9 +39,11 @@ export default async function Site({ params, searchParams }) {
     {result === "saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
     {result === "error" && <p role="alert">Չհաջողվեց կատարել գործողությունը։</p>}
     <div className="admin-inline">
-      <form action={changeSite.bind(null,id,site.status==="suspended"?"unsuspend":"suspend")}><button className="button secondary">{site.status==="suspended"?"Վերագործարկել":"Կասեցնել"}</button></form>
+      {site.status==="draft" && !site.published_at && versions.length===0 &&
+        <form action={changeSite.bind(null,id,"archive")}><button className="button secondary">Արխիվացնել սևագիրը</button></form>}
+      {site.published_at && <form action={changeSite.bind(null,id,site.status==="suspended"?"unsuspend":"suspend")}><button className="button secondary">{site.status==="suspended"?"Վերագործարկել":"Կասեցնել"}</button></form>}
     </div>
-    {onboarding?.site===id && onboarding.stage>=2 && onboarding.stage<4 && <section className="card">
+    {onboarding?.site===id && !onboarding.published && onboarding.stage>=2 && onboarding.stage<4 && <section className="card">
       <ActionForm className="admin-form" action={sendForReview.bind(null,id)}>
         <FormLegend/><label>Ենթադոմեն<FieldMark required/><input name="subdomain" defaultValue={site.subdomain} required maxLength={63}/><FieldHint format="subdomain"/></label>
         <button className="button primary">Ուղարկել կայքը հաստատման</button>
