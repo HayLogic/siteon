@@ -1,3 +1,4 @@
+import { readIndustryCatalog } from "../../lib/industry-catalog";
 import { FormLegend,FieldMark,FieldHint } from "../../lib/forms/labels";
 import { ActionForm } from "../../lib/forms/feedback";
 import { randomUUID } from "node:crypto";
@@ -19,8 +20,6 @@ const resultMessages = {
   unavailable:"Գրանցումը ժամանակավորապես հասանելի չէ։",
 };
 
-const industries = ["Գեղեցկության սրահ","Ատամնաբուժական կլինիկա","Ռեստորան և սրճարան","Ավտոսերվիս","Կրթական կենտրոն","Այլ"];
-
 const getOffer=unstable_cache(async()=>{
   const db=notificationDb();
   const {data}=db?await db.rpc("start_offer"):{};
@@ -32,8 +31,8 @@ export default async function StartPage({ searchParams }) {
   const contact = process.env.NEXT_PUBLIC_WHATSAPP_URL;
   const title = params.contact === "whatsapp" ? c.cta["Secondary button"] : c.cta["Primary button"];
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  const offer=await getOffer();
-  const enabled=Boolean(offer?.ready && offer.version && offer.privacy_version && siteKey && process.env.TURNSTILE_SECRET_KEY &&
+  const [offer,catalog]=await Promise.all([getOffer(),readIndustryCatalog()]);
+  const enabled=Boolean(catalog.templates.length && offer?.ready && offer.version && offer.privacy_version && siteKey && process.env.TURNSTILE_SECRET_KEY &&
     process.env.SITEON_INTAKE_HOST);
   const result = Object.hasOwn(resultMessages,params.result) ? params.result : null;
 
@@ -51,7 +50,10 @@ export default async function StartPage({ searchParams }) {
       {Object.entries(utmValues(Object.entries(params))).map(([key,value])=>
         <input key={key} type="hidden" name={key} value={value}/>)}
       <label><span className="field-caption">Բիզնեսի անուն<FieldMark required/></span><input name="name" maxLength={120} required autoComplete="organization"/></label>
-      <label><span className="field-caption">Ոլորտ<FieldMark/></span><select name="industry"><option value="">Ընտրել</option>{industries.map(industry=><option key={industry}>{industry}</option>)}</select></label>
+      <label><span className="field-caption">Ոլորտ<FieldMark required/></span><select name="industry" required><option value="">Ընտրել</option>
+        {catalog.templates.map(({industry,name})=><option key={industry} value={industry}>{name}</option>)}
+        {catalog.other && <option value={catalog.other.industry}>{catalog.other.name}</option>}
+      </select></label>
       <label><span className="field-caption">Հեռախոս<FieldMark required/></span><input name="phone" type="tel" maxLength={30} required autoComplete="tel"/><FieldHint format="phone"/></label>
       <label><span className="field-caption">Էլ․ փոստ<FieldMark required/></span><input name="email" type="email" maxLength={254} autoComplete="email" required/><FieldHint format="email"/></label>
       <label><span className="field-caption">Instagram<FieldMark/></span><input name="instagram" maxLength={180}/></label>

@@ -1,14 +1,18 @@
+import { readExamples } from "./catalog";
 import RouteShell from "../route-shell";
 import c from "../copy.json";
 import { marketingMetadata } from "../marketing-seo";
 
+export const revalidate=60;
+
 export const metadata=marketingMetadata("/examples","Կայքերի օրինակներ","Դիտեք փոքր բիզնեսների համար siteon.am-ի կայքերի օրինակները։");
 
-export default function Examples() {
+export default async function Examples() {
+  const examples=await readExamples();
   return <RouteShell title={c.headings[6]} back="/#examples">
     <p>{c.examplesCopy.Subtitle}</p>
-    <div className="grid three">{c.examples.map(([title, body], i) => <article className="card" key={title}>
-      <h3>{title}</h3><p>{body}</p><a className="text-link" href={`/examples/${i + 1}`}>{c.examplesCopy["Card button"]}</a>
+    <div className="grid three">{examples.map(({industry,name,description,href}) => <article className="card" key={industry}>
+      <h3>{name}</h3><p>{description}</p><a className="text-link" href={href}>{c.examplesCopy["Card button"]}</a>
     </article>)}</div>
   </RouteShell>;
 }

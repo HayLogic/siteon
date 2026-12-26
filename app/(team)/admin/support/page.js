@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { teamSession } from "../../../../lib/admin";
-import { clientStatuses,date,industryNames,records,siteStatuses } from "../../../../lib/admin-format";
+import { industryLabel,readIndustryCatalog } from "../../../../lib/industry-catalog";
+import { clientStatuses,date,records,siteStatuses } from "../../../../lib/admin-format";
 import { endSupport } from "./actions";
 
 export default async function Support({searchParams}) {
@@ -16,6 +17,7 @@ export default async function Support({searchParams}) {
     db.from("change_requests").select("id,text,sla_due_at").eq("workspace_id",support.workspace_id).order("created_at",{ascending:false}).limit(20),
   ])).map(records);
 
+  const catalog=await readIndustryCatalog();
   return <main className="wrap admin-main">
     <aside className="admin-support-banner" aria-label="Աջակցության դիտում">
       <div><strong>Դիտում եք որպես հաճախորդ՝ {support.target_name}</strong>
@@ -26,7 +28,7 @@ export default async function Support({searchParams}) {
     <h1>{workspace.name}</h1>
     <div className="admin-grid">
       <section className="card"><h2>Բիզնեսի տվյալներ</h2>
-        <dl className="admin-data">{[["Ոլորտ",industryNames[workspace.industry] || workspace.industry],["Հեռախոս",workspace.phone],["Հասցե",workspace.address],["Կարգավիճակ",clientStatuses[workspace.status]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||"—"}</dd></div>)}</dl>
+        <dl className="admin-data">{[["Ոլորտ",industryLabel(catalog,workspace.industry)],["Հեռախոս",workspace.phone],["Հասցե",workspace.address],["Կարգավիճակ",clientStatuses[workspace.status]]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value||"—"}</dd></div>)}</dl>
       </section>
       <section className="card"><h2>Կայքեր</h2>{sites.length?
         <ul className="admin-items">{sites.map(site=><li key={site.id}><strong>{site.name}</strong><p>{site.subdomain}.siteon.am · {siteStatuses[site.status]}</p></li>)}</ul>:<p>Կայքեր չկան։</p>}</section>

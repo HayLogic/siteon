@@ -3,6 +3,7 @@ const bucket = storage && new URL("/storage/v1/object/public/tenant-public/**", 
 
 export default {
   skipProxyUrlNormalize: true,
+  allowedDevOrigins: ["*.localhost"],
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {
     remotePatterns: bucket ? [bucket] : [],

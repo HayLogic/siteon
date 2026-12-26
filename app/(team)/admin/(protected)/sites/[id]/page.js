@@ -36,7 +36,7 @@ export default async function Site({ params, searchParams }) {
     </div>
     {shop && <CatalogEditor key={id} scope="admin" site={id} workspace={site.workspace_id} {...shop}/>}
     {home && <SiteEditor key={home.id+`:${restored||""}`} scope="admin"
-      site={{id,name:site.name,industry:site.templates.industry,shop:shop?.catalog,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}
+      site={{id,name:site.name,industry:site.templates.industry,industryName:site.templates.name,shop:shop?.catalog,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}
       schema={site.templates.blocks_schema} emergency={role==="superadmin"} intakes={intakes} />}
     <section className="card admin-versions"><h2>Հրապարակված տարբերակներ</h2>
       {versions.length ? <ul className="admin-items">{versions.map(version=><li key={version.id}>

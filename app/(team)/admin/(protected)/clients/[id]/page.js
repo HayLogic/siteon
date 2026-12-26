@@ -1,8 +1,9 @@
+import { industryLabel,readIndustryCatalog,suggestedTemplate } from "../../../../../../lib/industry-catalog";
 import { FormLegend,FieldMark,FieldHint } from "../../../../../../lib/forms/labels";
 import { ActionForm } from "../../../../../../lib/forms/feedback";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
-import { amd, auditEntities, clientStatuses, date, industryNames, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
+import { amd, auditEntities, clientStatuses, date, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
 import { startSupport } from "../../../support/actions";
 import { createSite } from "../../sites/actions";
 import { saveClient } from "../actions";
@@ -15,7 +16,7 @@ export default async function Client({ params, searchParams }) {
   const client = records(await db.from("workspaces").select("*").eq("id",id).eq("is_internal",false).maybeSingle());
   if (!client) notFound();
 
-  const [team, sites, subscriptions, plans, payments, changes, notes, audit, templates, members] = (await Promise.all([
+  const [team, sites, subscriptions, plans, payments, changes, notes, audit, members] = (await Promise.all([
     db.from("users").select("id,name").in("role",["manager","superadmin"]).order("name"),
     db.from("sites").select("id,name,status,subdomain,custom_domain,retain_until").eq("workspace_id",id).order("name"),
     db.from("subscriptions").select("*,plan:plans!subscriptions_plan_id_fkey(name),pending:plans!subscriptions_pending_plan_id_fkey(name)").eq("workspace_id",id).order("created_at",{ascending:false}),
@@ -24,11 +25,11 @@ export default async function Client({ params, searchParams }) {
     db.from("change_requests").select("id,text,status,sla_due_at").eq("workspace_id",id).order("created_at",{ascending:false}).limit(50),
     db.from("notes").select("id,text,created_at,author:users(name)").eq("workspace_id",id).is("lead_id",null).order("created_at",{ascending:false}).limit(50),
     db.from("audit_log").select("*").eq("workspace_id",id).order("at",{ascending:false}).order("id",{ascending:false}).limit(50),
-    db.from("templates").select("id,name").order("name"),
     role==="superadmin" ? db.from("workspace_members").select("user_id,users!inner(name,role)")
       .eq("workspace_id",id).in("users.role",["owner","staff"]) : Promise.resolve({data:[]}),
   ])).map(records);
 
+  const catalog=await readIndustryCatalog();
   return <>
     <a className="text-link" href="/admin/clients">← Հաճախորդներ</a>
     <h1>{client.name}</h1>
@@ -37,7 +38,7 @@ export default async function Client({ params, searchParams }) {
     {result === "error" && <p role="alert">Չհաջողվեց պահպանել փոփոխությունը։</p>}
     <div className="admin-grid">
       <section className="card"><h2>Բիզնեսի տվյալներ</h2>
-        <dl className="admin-data">{[["Ոլորտ",industryNames[client.industry] || client.industry],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
+        <dl className="admin-data">{[["Ոլորտ",industryLabel(catalog,client.industry)],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
         <ActionForm className="admin-form" action={saveClient.bind(null,id,"profile")}><FormLegend/>
           <label><span className="field-caption">Կարգավիճակ<FieldMark required/></span><select required name="status" defaultValue={client.status}>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
           <label><span className="field-caption">Մենեջեր<FieldMark/></span><select name="manager" defaultValue={client.manager_id ?? ""}><option value="">Չնշանակված</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
@@ -54,7 +55,7 @@ export default async function Client({ params, searchParams }) {
         <ActionForm className="admin-form" action={createSite.bind(null,id)}><FormLegend/>
           <label><span className="field-caption">Կայքի անուն<FieldMark required/></span><input name="name" defaultValue={client.name} required maxLength={120} /></label>
           <label><span className="field-caption">Ենթադոմեն<FieldMark required/></span><input name="subdomain" required maxLength={63} pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" placeholder="example" /><FieldHint format="subdomain"/></label>
-          <label><span className="field-caption">Շաբլոն<FieldMark required/></span><select name="template" required>{templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+          <label><span className="field-caption">Շաբլոն<FieldMark required/></span><select name="template" required defaultValue={suggestedTemplate(catalog,client.industry)}><option value="">Ընտրել</option>{catalog.templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
           <button className="button primary">Ստեղծել կայք</button>
         </ActionForm>
       </section>
