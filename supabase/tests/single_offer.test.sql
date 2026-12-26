@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(7);
+select plan(8);
 
 insert into auth.users(id,email) values ('39200000-0000-4000-8000-000000000001','single-offer-manager@example.invalid');
 insert into public.users(id,name,role) values ('39200000-0000-4000-8000-000000000001','TEST offer manager','manager');
@@ -13,10 +13,13 @@ values('test-single-privacy','TEST privacy','infinity');
 set local role service_role;
 select is((start_offer()->>'price')::integer,5000,'The public intake reads the Start price');
 select throws_ok($$select register_start_offer('39200000-0000-4000-8000-000000000002','TEST offer',
-  '+37499123456','single-offer-customer@example.invalid','{}','{"plan":"Պրո","industry":"beauty"}',null,'test-single-offer',false,'test-single-privacy')$$,
+  '+37499123456','single-offer-customer@example.invalid','{}','{"industry":"beauty"}',null,'test-single-offer',true,'test-single-privacy')$$,
+  'PT423',null,'Registration requires a business address');
+select throws_ok($$select register_start_offer('39200000-0000-4000-8000-000000000002','TEST offer',
+  '+37499123456','single-offer-customer@example.invalid','{}','{"plan":"Պրո","industry":"beauty","address":"TEST address"}',null,'test-single-offer',false,'test-single-privacy')$$,
   '22023',null,'The registration requires contract acceptance');
 select register_start_offer('39200000-0000-4000-8000-000000000002','TEST offer',
-  '+37499123456','single-offer-customer@example.invalid','{"utm_source":"test"}','{"plan":"Պրո","industry":"beauty"}',null,
+  '+37499123456','single-offer-customer@example.invalid','{"utm_source":"test"}','{"plan":"Պրո","industry":"beauty","address":"TEST address"}',null,
   'test-single-offer',true,'test-single-privacy') as ticket \gset
 select is(register_start_offer('39200000-0000-4000-8000-000000000002','TEST offer',
   '+37499123456','single-offer-customer@example.invalid','{}','{}',null,'test-single-offer',true,'test-single-privacy'),

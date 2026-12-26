@@ -73,3 +73,23 @@
 .tenant-privacy-notice p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .tenant-privacy-notice a, .tenant-privacy-link { color: inherit; text-decoration: underline; }
 .tenant-privacy-link { display: inline-block; margin-top: .75rem; }
+
+.tenant-contact-links{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.tenant-contact-item{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.tenant .tenant-contact-links .tenant-contact-icon{
+  display:inline-grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
+  border:1px solid var(--contact-ring,var(--text));border-radius:50%;
+  background:var(--contact-bg,var(--primary,var(--text)));color:var(--contact-fg,var(--on-primary,#fff));text-decoration:none;
+}
+.tenant .tenant-contact-links .tenant-contact-icon:hover{box-shadow:0 0 0 2px var(--contact-ring,var(--text))}
+.tenant .tenant-contact-links .tenant-contact-icon:focus-visible{
+  outline:3px solid var(--contact-ring,var(--text));outline-offset:3px
+}
+
+.tenant .tenant-location-map iframe{
+  width:100%;height:280px;border:0;border-radius:var(--tenant-map-radius,15px)
+}
+.tenant[data-editorial=true]{--tenant-map-radius:3px}
+@container (min-width:721px){
+  .tenant .tenant-location-map iframe{height:360px}
+}

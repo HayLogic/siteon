@@ -44,7 +44,8 @@ export async function proxy(request) {
       return NextResponse.rewrite(target);
     }
     target.pathname=`/tenant-render/${tenant.site}/${tenant.version}/${mode}${path === "/" ? "" : path}`;
-    return NextResponse.rewrite(target,{headers:{"Cache-Control":"public, max-age=0, must-revalidate"}});
+    return NextResponse.rewrite(target,{headers:{"Cache-Control":"public, max-age=0, must-revalidate",
+      "Content-Security-Policy":"frame-src 'self' https://www.google.com"}});
   }
   const adminPath = path === "/admin" || path.startsWith("/admin/") || path === "/cabinet" || path.startsWith("/cabinet/");
   if (!adminPath && host.kind==="marketing") return NextResponse.next();
