@@ -33,8 +33,8 @@ select create_client_site('10000000-0000-4000-8000-000000000001',
 select id as page_id from pages where site_id = :'site_id' and slug='' \gset
 select is((select array_agg(slug order by "order") from pages where site_id=:'site_id'),
   array['','services','about','contact'],'Every template creates the four public routes');
-select is((select sum(jsonb_array_length(blocks))::integer from pages where site_id=:'site_id'),10,
-  'The template blocks are retained across the new pages');
+select is((select sum(jsonb_array_length(blocks))::integer from pages where site_id=:'site_id'),13,
+  'The template blocks and three optional summaries are retained across the new pages');
 select throws_ok(
   $$select create_client_site('10000000-0000-4000-8000-000000000002',
     (select id from templates where industry = 'beauty'),'Duplicate','TEST-SITE-FIXTURE')$$,
