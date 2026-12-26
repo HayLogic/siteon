@@ -26,12 +26,13 @@ export async function submitStart(form) {
   const agreed = form.get("accepted")==="yes";
   const industry = field("industry");
   const instagram = field("instagram").slice(0,180);
-  const address = field("address").slice(0,250);
+  const address = field("address");
   const tracking = utmValues(form);
 
   if (!db || !secret || !expectedHost) return {message:"Գրանցումը ժամանակավորապես հասանելի չէ։"};
   const errors={};
   if (!name || name.length>120) errors.name=name?"Օգտագործեք մինչև 120 նիշ։":requiredError;
+  if (!address || address.length>250) errors.address=address?"Օգտագործեք մինչև 250 նիշ։":requiredError;
   if (!industry) errors.industry="Ընտրեք ձեր բիզնեսի ոլորտը։";
   if (!phoneValid(phone)) errors.phone=phone?"Մուտքագրեք վավեր հեռախոսահամար։":requiredError;
   if (!emailValid(email)) errors.email=email?"Մուտքագրեք վավեր էլ․ հասցե։":requiredError;
@@ -47,6 +48,7 @@ export async function submitStart(form) {
     request_id:requestId,lead_name:name,lead_phone:phone,lead_email:email,tracking,
     details:{industry,instagram,address,consent_at:new Date().toISOString()},fingerprint,version,agreed,accepted_privacy,
   });
+  if (error?.code==="PT423") return {errors:{address:"Լրացրեք բիզնեսի հասցեն։"}};
   if (error?.code==="PT422") return {errors:{industry:"Ընտրեք հասանելի ոլորտ կամ «Այլ»։"}};
   if (error?.code==="PT429") return {errors:{phone:"Չափազանց շատ հայտեր։ Փորձեք ավելի ուշ։"}};
   if (error?.code==="22023") return {message:"Թարմացրեք էջը և ստուգեք հրապարակված պայմանագիրն ու գաղտնիության քաղաքականությունը։"};

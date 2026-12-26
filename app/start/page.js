@@ -58,7 +58,7 @@ export default async function StartPage({ searchParams }) {
       <label><span className="field-caption">Հեռախոս<FieldMark required/></span><input name="phone" type="tel" maxLength={30} required autoComplete="tel"/><FieldHint format="phone"/></label>
       <label><span className="field-caption">Էլ․ փոստ<FieldMark required/></span><input name="email" type="email" maxLength={254} autoComplete="email" required/><FieldHint format="email"/></label>
       <label><span className="field-caption">Instagram<FieldMark/></span><input name="instagram" maxLength={180}/></label>
-      <label><span className="field-caption">Հասցե<FieldMark/></span><input name="address" maxLength={250} autoComplete="street-address"/></label>
+      <label><span className="field-caption">Հասցե<FieldMark required/></span><input name="address" maxLength={250} required autoComplete="street-address"/></label>
       <div className="start-consent"><input id="start-consent" type="checkbox" name="consent" value="yes" required/>
         <label htmlFor="start-consent">Կարդացել եմ գաղտնիության քաղաքականությունը և համաձայն եմ, որ siteon.am-ը կապվի ինձ հետ այս հայտի վերաբերյալ։<FieldMark required/></label>
         <a className="text-link" target="_blank" rel="noopener" href={"/privacy?v="+encodeURIComponent(offer.privacy_version)}>Գաղտնիության քաղաքականություն</a>

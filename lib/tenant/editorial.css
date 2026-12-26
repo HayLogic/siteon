@@ -83,7 +83,7 @@
   display:block;width:100%;margin:0;background:var(--primary);color:var(--on-primary);border:0;
   padding:48px max(var(--gutter),calc((100% - 1200px)/2));
 }
-.tenant[data-editorial=true] .tenant-editorial-footer :is(h2,p,a){color:inherit}
+.tenant[data-editorial=true] .tenant-editorial-footer :is(h2,p,a:not(.tenant-contact-icon)){color:inherit}
 .tenant[data-editorial=true] .tenant-editorial-footer h2{font-size:19px;margin-bottom:10px}
 .tenant[data-editorial=true] .tenant-editorial-footer .tenant-wordmark{border:0;background:none;color:inherit;padding:0;font-family:var(--heading)}
 .tenant[data-editorial=true] .tenant-footer-columns{display:grid;gap:24px}
@@ -144,4 +144,14 @@
   .tenant[data-editorial=true] .tenant-hero-image .tenant-hero-copy{max-width:min(46cqw,580px)}
   .tenant[data-editorial=true]:has(.tenant-mobile-book-bar) .tenant-editorial-footer{padding-bottom:48px}
   .tenant[data-editorial=true] .tenant-mobile-book-bar{display:none}
+}
+
+.tenant[data-editorial=true] .tenant-editorial-footer .tenant-contact-links{
+  --contact-bg:var(--on-primary);--contact-fg:var(--primary);--contact-ring:var(--on-primary)
+}
+.tenant[data-editorial=true] .tenant-brand>.tenant-header-contacts{display:none}
+@container (min-width:880px){
+  .tenant[data-editorial=true] .tenant-brand>.tenant-header-contacts{
+    display:flex;grid-column:1/-1;justify-self:end;margin-block-start:8px
+  }
 }

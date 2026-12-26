@@ -6,7 +6,7 @@ import { findPage, readPublished,readPublicShop,publicTenantRpc } from "../../..
 import { pageSeo, serializeSchema, structuredData } from "../../../../../../lib/tenant/seo";
 
 import { shopPage } from "../../../../../../lib/shop/model";
-import { defaultPrivacy,privacyTitle } from "../../../../../../lib/tenant/privacy";
+import { defaultPrivacy,mapPrivacy,privacyTitle } from "../../../../../../lib/tenant/privacy";
 import { ShopTracking } from "../../../../../../lib/shop/storefront";
 
 export const revalidate = 300;
@@ -36,6 +36,7 @@ export default async function PublicTenant({params}) {
   }):null;
   const notice=page.slug==="privacy"?<article className="tenant-section tenant-privacy-notice">
     <p>{(template?.body || defaultPrivacy).replaceAll("{business}",()=>site.name)}</p>
+    <p>{mapPrivacy}</p>
     <a href="/contact">Կապ բիզնեսի հետ</a>
   </article>:null;
   return <>{site.shop && <ShopTracking/>}<TenantPageView slug={page.slug} locale={page.locale || "hy"}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} notice={notice} booking={{
