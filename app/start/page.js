@@ -51,7 +51,7 @@ export default async function StartPage({ searchParams }) {
       {Object.entries(utmValues(Object.entries(params))).map(([key,value])=>
         <input key={key} type="hidden" name={key} value={value}/>)}
       <label><span className="field-caption">Բիզնեսի անուն<FieldMark required/></span><input name="name" maxLength={120} required autoComplete="organization"/></label>
-      <label><span className="field-caption">Ոլորտ<FieldMark required/></span><select name="industry" required><option value="">Ընտրել</option>
+      <label><span className="field-caption">Ոլորտ<FieldMark required/></span><select name="industry" required defaultValue={typeof params.industry==="string"?params.industry:""}><option value="">Ընտրել</option>
         {catalog.templates.map(({industry,name})=><option key={industry} value={industry}>{name}</option>)}
         {catalog.other && <option value={catalog.other.industry}>{catalog.other.name}</option>}
       </select></label>

@@ -22,9 +22,10 @@ async function favicon(site) {
 export async function GET(_, {params}) {
   const {site,version,mode,file}=await params;
   const published=await readPublished(site,version);
+  if (published?.example && ["llms.txt","sitemap.xml"].includes(file)) return missing();
   if (published?.industry==="shop" && file==="sitemap.xml") published.shop=await readPublicShop(site,version);
   if (file==="favicon.png" && published) return favicon(published);
-  const document=published && siteSeoFile(file,{...published,test:published.test && mode[2]!=="1"},mode[1]==="1");
+  const document=published && siteSeoFile(file,{...published,test:published.example || published.test && mode[2]!=="1"},mode[1]==="1");
   if (!document) return missing();
   return new Response(document.body,{headers:{"Content-Type":document.type+"; charset=utf-8",
     "Cache-Control":"public, max-age=0, must-revalidate"}});

@@ -9,7 +9,7 @@ import Board from "./board";
 export default async function Sales({searchParams}) {
   const { db } = await requireAdmin();
   const {result} = await searchParams;
-  const sales = records(await db.from("workspaces").select("id").eq("is_internal",true).single());
+  const sales = records(await db.from("workspaces").select("id").eq("is_internal",true).eq("is_example",false).single());
   const [stages,leads] = (await Promise.all([
     db.from("pipeline_stages").select("id,name").eq("workspace_id",sales.id).order("order"),
     db.from("leads").select("id,name,phone,email,source,stage_id,utm,intake").eq("workspace_id",sales.id).order("created_at",{ascending:false}).limit(500),

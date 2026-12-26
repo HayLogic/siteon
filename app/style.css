@@ -155,3 +155,7 @@ h1 em{font-style:normal;color:var(--purple);display:block}
 .form-legend { font-size:.82rem; grid-column:1/-1; flex-basis:100%; }
 [aria-invalid=true] { outline:1px solid #a51d2d; outline-offset:1px; }
 .start-consent .field-error { grid-column: 2; }
+
+.live-example-card img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:11px;margin-bottom:14px}
+.example-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.example-actions .button{max-width:100%}
