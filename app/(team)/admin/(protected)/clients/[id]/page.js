@@ -1,14 +1,15 @@
 import Invitations from "./invitations";
 import { onboardingStages } from "../../../../../../lib/onboarding";
 import { industryLabel,readIndustryCatalog,suggestedTemplate } from "../../../../../../lib/industry-catalog";
-import { FormLegend,FieldMark,FieldHint } from "../../../../../../lib/forms/labels";
+import { FormLegend,FieldMark } from "../../../../../../lib/forms/labels";
 import { ActionForm } from "../../../../../../lib/forms/feedback";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import BillingSchedule from "../../../../../billing-schedule";
 import { amd, auditEntities, clientStatuses, date, paymentStatuses, records, requestStatuses, siteStatuses, uuid } from "../../../../../../lib/admin-format";
 import { startSupport } from "../../../support/actions";
-import { createSite } from "../../sites/actions";
+import HandoverForm from "./handover-form";
+import CreateSiteForm from "./create-site-form";
 import { saveClient } from "../actions";
 
 export default async function Client({ params, searchParams }) {
@@ -34,7 +35,11 @@ export default async function Client({ params, searchParams }) {
 
   const catalog=await readIndustryCatalog();
   const invitations=records(await db.rpc("team_invitations",{client:id}));
-  const onboarding=records(await db.rpc("onboarding_progress",{client:id}));
+  const [onboarding,details,canStartBilling]=(await Promise.all([
+    db.rpc("onboarding_progress",{client:id}),
+    db.rpc("team_client_details",{client:id}),
+    db.rpc("team_can_start_billing",{client:id}),
+  ])).map(records);
   return <>
     <a className="text-link" href="/admin/clients">← Հաճախորդներ</a>
     <h1>{client.name}</h1>
@@ -50,7 +55,11 @@ export default async function Client({ params, searchParams }) {
     <Invitations client={id} items={invitations}/>
     <div className="admin-grid">
       <section className="card"><h2>Բիզնեսի տվյալներ</h2>
-        <dl className="admin-data">{[["Ոլորտ",industryLabel(catalog,client.industry)],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
+        <dl className="admin-data">{[["Ոլորտ",industryLabel(catalog,client.industry)],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source],
+          ["Կոնտակտային անձ",details?.contact],
+          ["Հաշվի էլ․ հասցե",details?.email && <a href={`mailto:${encodeURIComponent(details.email).replace("%40","@")}`}>{details.email}</a>],
+          ["Գրանցման ամսաթիվ",date(details?.registered_at)],
+          ["Գրանցման համարը",details?.reference]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
         <ActionForm className="admin-form" action={saveClient.bind(null,id,"profile")}><FormLegend/>
           <label><span className="field-caption">Կարգավիճակ<FieldMark required/></span><select required name="status" defaultValue={client.status}>{Object.entries(clientStatuses).map(([key,name]) => <option key={key} value={key}>{name}</option>)}</select></label>
           <label><span className="field-caption">Մենեջեր<FieldMark/></span><select name="manager" defaultValue={client.manager_id ?? ""}><option value="">Չնշանակված</option>{team.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
@@ -64,14 +73,12 @@ export default async function Client({ params, searchParams }) {
         </ActionForm>
       </section>}
       <section className="card"><h2>Կայքեր</h2>{sites.length ? <ul className="admin-items">{sites.map(site => <li key={site.id}><a href={`/admin/sites/${site.id}`}>{site.name}</a><p>{site.custom_domain || `${site.subdomain}.siteon.am`} · {siteStatuses[site.status]}</p>{site.retain_until && <p>Տվյալների պահպանման ժամկետը՝ {date(site.retain_until)}</p>}</li>)}</ul> : <p>Կայքեր չկան։</p>}
-        <ActionForm className="admin-form" action={createSite.bind(null,id)}><FormLegend/>
-          <label><span className="field-caption">Կայքի անուն<FieldMark required/></span><input name="name" defaultValue={client.name} required maxLength={120} /></label>
-          <label><span className="field-caption">Ենթադոմեն<FieldMark required/></span><input name="subdomain" required maxLength={63} pattern="[a-z0-9]([a-z0-9\-]{0,61}[a-z0-9])?" placeholder="example" /><FieldHint format="subdomain"/></label>
-          <label><span className="field-caption">Շաբլոն<FieldMark required/></span><select name="template" required defaultValue={suggestedTemplate(catalog,client.industry)}><option value="">Ընտրել</option>{catalog.templates.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
-          <button className="button primary">Ստեղծել կայք</button>
-        </ActionForm>
+        <CreateSiteForm client={id} name={client.name} templates={catalog.templates}
+          template={suggestedTemplate(catalog,client.industry)} hasSite={sites.some(site=>site.status!=="archived")}/>
       </section>
-      <section className="card"><h2>Բաժանորդագրություններ</h2>{subscriptions.length ? <ul className="admin-items">{subscriptions.map(sub => <li key={sub.id}>
+      <section className="card"><h2>Բաժանորդագրություններ</h2>
+        {canStartBilling && <HandoverForm client={id}/>}
+        {subscriptions.length ? <ul className="admin-items">{subscriptions.map(sub => <li key={sub.id}>
         <strong>{sub.plan.name} · {amd(sub.price_amd)}</strong>
         <p>Պայմանագիր՝ {date(sub.contract_start)} – {date(sub.contract_end)}</p>
         <BillingSchedule subscription={sub}/>
@@ -90,7 +97,7 @@ export default async function Client({ params, searchParams }) {
         <ActionForm className="admin-form" action={saveClient.bind(null,id,"note")}><FormLegend/><label><span className="field-caption">Նոր նշում<FieldMark required/></span><textarea name="text" required maxLength={2000} rows={3}/></label><button className="button secondary">Ավելացնել նշում</button></ActionForm>
       </section>
       <section className="card"><h2>Գործողությունների պատմություն</h2>{audit.length ? <ul className="admin-items">{audit.map(entry=><li key={entry.id}>
-        <details><summary>{({insert:"Ավելացում",update:"Փոփոխություն",delete:"Ջնջում",support_started:"Հաճախորդի դիտման սկիզբ",support_ended:"Հաճախորդի դիտման ավարտ"})[entry.action] || entry.action} · {date(entry.at,true)}</summary>
+        <details><summary>{({insert:"Ավելացում",update:"Փոփոխություն",delete:"Ջնջում",cancel:"Չեղարկում",confirm_handover:"Հանձնումը հաստատվել է",support_started:"Հաճախորդի դիտման սկիզբ",support_ended:"Հաճախորդի դիտման ավարտ"})[entry.action] || entry.action} · {date(entry.at,true)}</summary>
           <p>{team.find(u=>u.id===entry.actor_id)?.name || entry.actor_id || "Համակարգ"} · {auditEntities[entry.entity] || entry.entity}</p>
           {entry.before && <><strong>Մինչև</strong><pre>{JSON.stringify(entry.before,null,2)}</pre></>}{entry.after && <><strong>Հետո</strong><pre>{JSON.stringify(entry.after,null,2)}</pre></>}
         </details>

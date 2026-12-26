@@ -32,3 +32,21 @@ export async function saveClient(client, action, form) {
   if (!result || result.error) return {message:"Չհաջողվեց պահպանել փոփոխությունը։"};
   redirect(`/admin/clients/${client}?result=saved`);
 }
+
+export async function confirmHandover(client, form) {
+  const { db } = await requireAdmin();
+  if (!uuid.test(client)) redirect("/admin/clients");
+  const handover_date = String(form.get("handover_date") ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(handover_date) || form.get("confirm")!=="yes") {
+    return {errors:{handover_date:"Ընտրեք և հաստատեք հանձնման ամսաթիվը։"}};
+  }
+  const {error}=await db.rpc("confirm_client_handover",{client,handover_date});
+  if (error?.code==="22023" || error?.code==="22008") {
+    return {errors:{handover_date:"Ընտրեք այսօրվա կամ վերջին 30 օրերի հանձնման ամսաթիվը։"}};
+  }
+  if (error?.code==="PT409") return {message:"Հանձնումն արդեն հաստատվել է կամ կայքը դեռ հրապարակված չէ։"};
+  if (error) return {message:"Չհաջողվեց հաստատել հանձնումը։"};
+  revalidatePath("/admin");
+  revalidatePath("/cabinet","layout");
+  redirect(`/admin/clients/${client}?result=saved`);
+}

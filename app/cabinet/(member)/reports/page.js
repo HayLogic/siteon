@@ -53,7 +53,7 @@ export default async function Reports({searchParams}) {
     .eq("workspace_id",workspace.id).order("month",{ascending:false}).order("id").limit(100);
   if (site) query.eq("site_id",site);
   const [sites,list]=(await Promise.all([
-    db.from("sites").select("id,name").eq("workspace_id",workspace.id).order("name"),
+    db.from("sites").select("id,name").eq("workspace_id",workspace.id).neq("status","archived").order("name"),
     query,
   ])).map(records);
   if (site && !sites.some(row=>row.id===site)) notFound();

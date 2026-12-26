@@ -19,15 +19,18 @@ select '10000000-0000-4000-8000-000000000001',id,'active',price_amd from plans w
 insert into subscriptions(workspace_id,plan_id,status,price_amd)
 select '10000000-0000-4000-8000-000000000002',id,'active',price_amd from plans where code='business';
 
+-- Exercise the locked controls with a restricted test plan.
+update plans set limits=limits||'{"crm_tags":false,"crm_users":1}' where code='start';
+
 set local role authenticated;
 set local request.jwt.claims='{"sub":"39000000-0000-4000-8000-000000000001","aal":"aal1"}';
 select cabinet_lead_action('10000000-0000-4000-8000-000000000001',null,'add','{"name":"TEST CRM A lead","phone":"+37499910001","source":"call"}');
 select id as lead_a from leads where name='TEST CRM A lead' \gset
 select is((select source from leads where id=:'lead_a'),'call','Manual lead preserves source');
 select throws_ok(format('select cabinet_lead_action(%L,%L,%L,%L)',
-  '10000000-0000-4000-8000-000000000001',:'lead_a','tags','{"text":"locked"}'),'42501',null,'Starter cannot tag leads');
+  '10000000-0000-4000-8000-000000000001',:'lead_a','tags','{"text":"locked"}'),'42501',null,'A plan with tags disabled cannot tag leads');
 select throws_ok($$select cabinet_invite_staff('10000000-0000-4000-8000-000000000001','cabinet-crm-staff@example.invalid')$$,
-  'PT429',null,'Starter team seat limit includes owner');
+  'PT429',null,'The team seat limit includes the owner');
 
 set local request.jwt.claims='{"sub":"39000000-0000-4000-8000-000000000002","aal":"aal1"}';
 select is((select count(*)::int from leads where id=:'lead_a'),0,'Owner B cannot read owner A lead');

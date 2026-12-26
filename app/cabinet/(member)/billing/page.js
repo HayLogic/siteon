@@ -1,3 +1,4 @@
+import copy from "../../../copy.json";
 import { FormLegend,FieldMark } from "../../../../lib/forms/labels";
 import { ActionForm } from "../../../../lib/forms/feedback";
 import { cabinetUrl,cabinetWorkspace } from "../../../../lib/cabinet";
@@ -53,6 +54,7 @@ export default async function Billing({searchParams}) {
   return <>
     <a className="text-link" href={cabinetUrl("",w)}>← Կաբինետ</a>
     <h1>Վճարումներ և պայմանագիր</h1>
+    <p>{copy.offer.paymentTiming}</p>
     {q.status==="saved" && <p role="status">Փոփոխությունը պահպանված է հաջորդ գանձման համար։</p>}
     {q.status==="error" && <p role="alert">Չհաջողվեց փոխել փաթեթը։</p>}
     {q.payment==="submitted" && <p role="status">Տվյալներն ուղարկվել են։ Հաշիվը կթարմացվի հաստատումից հետո։</p>}

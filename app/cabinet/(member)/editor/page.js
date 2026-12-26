@@ -13,7 +13,7 @@ export default async function Editor({searchParams}) {
   const q=await searchParams;
   const {db,role,workspace}=await cabinetWorkspace(q.workspace);
   if (!workspace || role!=="owner") notFound();
-  const sites=records(await db.from("sites").select("id,name,status,theme,subdomain,custom_domain,logo_path,templates(industry,name,blocks_schema)").eq("workspace_id",workspace.id).order("name"));
+  const sites=records(await db.from("sites").select("id,name,status,theme,subdomain,custom_domain,logo_path,templates(industry,name,blocks_schema)").eq("workspace_id",workspace.id).neq("status","archived").order("name"));
   const site=q.site?sites.find(s=>s.id===q.site):sites[0];
   if (!site && q.site) notFound();
   if (!site) return <p>Խմբագրման համար կայք դեռ չկա։</p>;

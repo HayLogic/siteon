@@ -16,7 +16,8 @@ export async function createSite(client, form) {
   if (!title || title.length>120) errors.name="Մուտքագրեք կայքի անունը՝ մինչև 120 նիշ։";
   if (!/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(slug)) errors.subdomain="Օգտագործեք մինչև 63 փոքրատառ լատինատառ, թիվ կամ ներքին գծիկ։";
   if (Object.keys(errors).length) return {errors};
-  const { data, error } = await db.rpc("create_client_site", { client, template, title, slug });
+  const { data, error } = await db.rpc("create_client_site", { client, template, title, slug, confirmed:form.get("confirmed")==="yes" });
+  if (error?.code==="PT409") return {needsConfirmation:true,message:"Այս հաճախորդն արդեն ունի կայք։ Հաստատեք ևս մեկ կայքի ստեղծումը։"};
   if (error?.code==="23505") return {errors:{subdomain:"Ենթադոմենն արդեն օգտագործվում է։"}};
   if (error) return {message:"Չհաջողվեց ստեղծել կայքը։"};
   revalidatePath("/admin/clients");
@@ -27,6 +28,11 @@ export async function changeSite(site, action, form) {
   const { db } = await requireAdmin();
   if (!uuid.test(site)) redirect("/admin/sites");
   let result;
+  if (action === "archive") {
+    result = await db.rpc("archive_draft_site",{site});
+    revalidatePath("/admin/clients/[id]","page");
+    revalidatePath("/cabinet","layout");
+  }
   if (action === "suspend" || action === "unsuspend") {
     result = await db.rpc("set_site_suspension", { site, suspended: action === "suspend" });
   }

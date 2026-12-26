@@ -11,7 +11,7 @@ export default async function Preview({searchParams}) {
   const {db,workspace,role}=await cabinetWorkspace(query.workspace);
   if (!workspace || role!=="owner") notFound();
   const progress=records(await db.rpc("onboarding_progress",{client:workspace.id}));
-  if (progress?.stage!==3 || !progress.site) notFound();
+  if (progress?.stage!==3 || !progress.site || progress.published) notFound();
   const id=progress.site;
   const [site,pages]=await Promise.all([
     db.from("sites").select("name,theme,logo_path,templates(industry)").eq("id",id).single(),
