@@ -1,3 +1,4 @@
+import Invitations from "./invitations";
 import { onboardingStages } from "../../../../../../lib/onboarding";
 import { industryLabel,readIndustryCatalog,suggestedTemplate } from "../../../../../../lib/industry-catalog";
 import { FormLegend,FieldMark,FieldHint } from "../../../../../../lib/forms/labels";
@@ -31,6 +32,7 @@ export default async function Client({ params, searchParams }) {
   ])).map(records);
 
   const catalog=await readIndustryCatalog();
+  const invitations=records(await db.rpc("team_invitations",{client:id}));
   const onboarding=records(await db.rpc("onboarding_progress",{client:id}));
   return <>
     <a className="text-link" href="/admin/clients">← Հաճախորդներ</a>
@@ -44,6 +46,7 @@ export default async function Client({ params, searchParams }) {
     {result === "saved" && <p role="status">Փոփոխությունը պահպանված է։</p>}
     {result === "duplicate" && <p role="alert">Այս ենթադոմենն արդեն օգտագործվում է։</p>}
     {result === "error" && <p role="alert">Չհաջողվեց պահպանել փոփոխությունը։</p>}
+    <Invitations client={id} items={invitations}/>
     <div className="admin-grid">
       <section className="card"><h2>Բիզնեսի տվյալներ</h2>
         <dl className="admin-data">{[["Ոլորտ",industryLabel(catalog,client.industry)],["Հեռախոս",client.phone],["Հասցե",client.address],["Instagram",client.instagram],["Աղբյուր",client.utm_source]].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value || "—"}</dd></div>)}</dl>
