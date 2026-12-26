@@ -12,8 +12,7 @@ export function marketingMetadata(path,title,description) {
   }};
 }
 
-export const marketingPaths=["/","/start","/faq","/examples","/terms","/privacy","/contact",
-  ...copy.examples.map((_,i)=>"/examples/"+(i+1))];
+export const marketingPaths=["/","/start","/faq","/examples","/terms","/privacy","/contact"];
 
 export const faqSchema={"@type":"FAQPage","@id":origin+"/faq#faq",url:origin+"/faq",
   mainEntity:copy.faq.map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))};

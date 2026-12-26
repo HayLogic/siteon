@@ -1,3 +1,4 @@
+import { industryLabel,readIndustryCatalog } from "../../../../../lib/industry-catalog";
 import { FormLegend,FieldMark,FieldHint } from "../../../../../lib/forms/labels";
 import { ActionForm } from "../../../../../lib/forms/feedback";
 import { requireAdmin } from "../../../../../lib/admin";
@@ -13,6 +14,8 @@ export default async function Sales({searchParams}) {
     db.from("pipeline_stages").select("id,name").eq("workspace_id",sales.id).order("order"),
     db.from("leads").select("id,name,phone,email,source,stage_id,utm,intake").eq("workspace_id",sales.id).order("created_at",{ascending:false}).limit(500),
   ])).map(records);
+  const catalog=await readIndustryCatalog();
+  const displayLeads=leads.map(lead=>lead.intake?.industry?{...lead,intake:{...lead.intake,industry:industryLabel(catalog,lead.intake.industry)}}:lead);
   return <>
     <h1>Վաճառքի հայտեր</h1>
     {result==="saved" && <p role="status">Հայտը պահպանված է։</p>}
@@ -25,6 +28,6 @@ export default async function Sales({searchParams}) {
         <button className="button primary">Պահպանել հայտը</button>
       </ActionForm>
     </details>
-    <Board stages={stages} leads={leads} />
+    <Board stages={stages} leads={displayLeads} />
   </>;
 }

@@ -13,7 +13,7 @@ export default async function Editor({searchParams}) {
   const q=await searchParams;
   const {db,role,workspace}=await cabinetWorkspace(q.workspace);
   if (!workspace || role!=="owner") notFound();
-  const sites=records(await db.from("sites").select("id,name,status,theme,subdomain,custom_domain,logo_path,templates(industry,blocks_schema)").eq("workspace_id",workspace.id).order("name"));
+  const sites=records(await db.from("sites").select("id,name,status,theme,subdomain,custom_domain,logo_path,templates(industry,name,blocks_schema)").eq("workspace_id",workspace.id).order("name"));
   const site=q.site?sites.find(s=>s.id===q.site):sites[0];
   if (!site && q.site) notFound();
   if (!site) return <p>Խմբագրման համար կայք դեռ չկա։</p>;
@@ -34,7 +34,7 @@ export default async function Editor({searchParams}) {
     <nav className="cabinet-links" aria-label="Կայքեր">{sites.map(s=><a className="button secondary" key={s.id} href={cabinetUrl("/editor",workspace.id,s.id)}>{s.name}</a>)}</nav>
     {Object.hasOwn(messages,q.status) && <p role={q.status==="saved"?"status":"alert"}>{messages[q.status]}</p>}
     {shop && <CatalogEditor key={site.id} scope="cabinet" site={site.id} workspace={workspace.id} {...shop}/>}
-    {page && <SiteEditor key={page.id} scope="cabinet" site={{id:site.id,name:site.name,industry:site.templates.industry,shop:shop?.catalog,workspaceId:workspace.id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}}
+    {page && <SiteEditor key={page.id} scope="cabinet" site={{id:site.id,name:site.name,industry:site.templates.industry,industryName:site.templates.name,shop:shop?.catalog,workspaceId:workspace.id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}}
       page={page} pages={pages} schema={site.templates.blocks_schema}/>}
     <section className="card cabinet-spaced"><h2>Փոփոխության հարցում</h2><p>Այս ամիս մնացել է {remaining} հարցում։</p>
       <ActionForm className="cabinet-form" action={requestChange.bind(null,workspace.id,site.id)}><FormLegend/><label><span className="field-caption">Նկարագրեք փոփոխությունը<FieldMark required/></span><textarea name="message" required maxLength={2000}/></label>

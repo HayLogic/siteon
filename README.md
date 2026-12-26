@@ -92,3 +92,9 @@ For the fictional `lh-shop` demo, run `node scripts/upload-editorial-demos.mjs s
 Publish the approved policy in Admin → Settings → Privacy and contacts, and enter the company contact details there. Registration requires a published policy. The tenant notice uses the built-in Armenian text until a superadmin publishes a replacement template.
 
 Set `NEXT_PUBLIC_GA4_ID` and/or `NEXT_PUBLIC_META_PIXEL_ID` to enable the marketing consent banner. The corresponding tags initialize after opt-in. The verified registration confirmation then sends `registration_completed` once per registration in that browser.
+
+### Industry catalog and local hot reload
+
+Add templates to the Supabase `templates` catalog through a migration. Signup, admin site creation, the example pages, and the industry label on the editor's Excel template use that catalog. Signup's «Այլ» preselects the general services layout from the beauty template for staff review. Its build task includes «ոլորտը նշված չէ».
+
+Run one Next.js development server on port 3000 for both `localhost` and `app.localhost`, as well as tenant subdomains. Next.js allows development HMR connections from `*.localhost`. Restart the dev server after changing `next.config.mjs`. If you use a local reverse proxy, forward WebSocket upgrades for `/_next/` to the same dev server.
