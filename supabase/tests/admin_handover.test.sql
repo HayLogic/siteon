@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
-select plan(18);
+select plan(20);
 
 insert into auth.users(id,email) values('44000000-0000-4000-8000-000000000001','handover-manager@example.invalid');
 insert into public.users(id,name,role) values('44000000-0000-4000-8000-000000000001','TEST handover manager','manager');
@@ -74,5 +74,14 @@ select ok(exists(select 1 from subscriptions where workspace_id='44000000-0000-4
 set local request.jwt.claims='{"sub":"44000000-0000-4000-8000-000000000001","aal":"aal1"}';
 select throws_ok($$select team_client_details('44000000-0000-4000-8000-000000000002')$$,'42501',null,'Client details require verified team access');
 
+reset role;
+insert into payments(workspace_id,subscription_id,amount,due_at,status,provider,provider_ref,paid_at)
+values('44000000-0000-4000-8000-000000000002',:'sub_id',5000,current_date,'paid','bank_transfer','TEST payment',now());
+set local request.jwt.claims='{"sub":"44000000-0000-4000-8000-000000000001","aal":"aal2"}';
+select is((onboarding_progress('44000000-0000-4000-8000-000000000002')->>'stage')::int,4,
+  'Payment leaves the completed onboarding timeline at its fifth stage');
+delete from audit_log where workspace_id='44000000-0000-4000-8000-000000000002' and action='confirm_handover';
+select is((onboarding_progress('44000000-0000-4000-8000-000000000002')->>'stage')::int,3,
+  'A paid and published client without an explicit handover stays at site ready');
 select * from finish();
 rollback;
