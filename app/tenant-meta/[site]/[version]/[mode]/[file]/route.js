@@ -23,16 +23,18 @@ async function favicon(site) {
 export async function GET(_, {params}) {
   const {site,version,mode,file}=await params;
   const published=await readPublished(site,version);
+  if (published?.example && ["llms.txt","sitemap.xml"].includes(file)) return missing();
   if (published?.industry==="shop" && ["sitemap.xml","llms.txt"].includes(file)) published.shop=await readPublicShop(site,version);
   if (/^[a-f0-9]{64}\.txt$/.test(file)) {
     const key=indexNowKey(site);
-    return published && !published.test && key && file===key+".txt"
+    return published && !published.example && !published.test && key && file===key+".txt"
       ? new Response(key,{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}})
       : missing();
   }
   if (file==="favicon.png" && published) return favicon(published);
   if (published && ["llms.txt","sitemap.xml"].includes(file)) published.languages=await readPublishedLanguages(site);
-  const document=published && siteSeoFile(file,{...published,test:published.test && (file==="llms.txt" || mode[2]!=="1")},mode[1]==="1");
+  const document=published && siteSeoFile(file,{...published,
+    test:published.example || published.test && (file==="llms.txt" || mode[2]!=="1")},mode[1]==="1");
   if (!document) return missing();
   return new Response(document.body,{headers:{"Content-Type":document.type+"; charset=utf-8",
     "Cache-Control":"public, max-age=0, must-revalidate"}});

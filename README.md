@@ -98,3 +98,19 @@ Set `NEXT_PUBLIC_GA4_ID` and/or `NEXT_PUBLIC_META_PIXEL_ID` to enable the market
 Add templates to the Supabase `templates` catalog through a migration. Signup, admin site creation, the example pages, and the industry label on the editor's Excel template use that catalog. Signup's «Այլ» preselects the general services layout from the beauty template for staff review. Its build task includes «ոլորտը նշված չէ».
 
 Run one Next.js development server on port 3000 for both `localhost` and `app.localhost`, as well as tenant subdomains. Next.js allows development HMR connections from `*.localhost`. Restart the dev server after changing `next.config.mjs`. If you use a local reverse proxy, forward WebSocket upgrades for `/_next/` to the same dev server.
+
+### Live examples
+
+Apply the database migrations, then run `node --env-file-if-exists=.env.local scripts/seed-examples.mjs`.
+The script requires the environment's Supabase URL and service role key. It updates the six
+`example-*.siteon.am` sites in dedicated internal workspaces. The seed refuses a subdomain already
+owned by another workspace or a name matching the client list. For hosted administration,
+`scripts/seed-examples.mjs --management` uses `SUPABASE_PROJECT_REF` and `SUPABASE_ACCESS_TOKEN`.
+
+Run `node scripts/draw-example-art.mjs` to regenerate the original geometric illustrations.
+For review screenshots, seed locally, start the app on port 3000 with `SITEON_LOCAL_HOSTS=1`,
+then run `npx playwright install chromium` and `node scripts/capture-examples.mjs`.
+You can set `EXAMPLE_PREVIEW_PORT` or `CHROMIUM_PATH` for a different local setup.
+The script checks the example routes and demo-only submissions and writes 1200×750 desktop
+WebP images and 360px mobile WebP images into `public/example-assets`. Host the committed assets
+with the app. Example sites emit noindex and do not record customer activity.

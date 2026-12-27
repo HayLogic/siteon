@@ -4,7 +4,7 @@ set local search_path=public,extensions;
 select plan(9);
 
 select is((select count(*)::int from templates t
-  where exists(select 1 from jsonb_array_elements(t.blocks_schema) b where b->>'type'='faq'
+  where t.industry in ('beauty','dental','restaurant','auto','education','shop') and exists(select 1 from jsonb_array_elements(t.blocks_schema) b where b->>'type'='faq'
     and jsonb_array_length(b#>'{content,items}')=5 and private.editor_has_placeholder(b->'content'))),6,
   'All six templates supply five questions with draft answers');
 

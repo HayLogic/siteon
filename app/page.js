@@ -1,8 +1,9 @@
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown, CircleHelp,
-  ChartColumn, Clock3, GraduationCap, MapPin, Menu,
-  MessageCircle, PanelsTopLeft, Search, Send, ShieldCheck, Sparkles, Users, Utensils, Wrench,
+  ArrowDown, ArrowRight, ArrowUpRight, Bell, Check, ChevronDown,
+  ChartColumn, Clock3, MapPin, Menu,
+  MessageCircle, PanelsTopLeft, Search, Send, ShieldCheck, Sparkles, Users,
 } from "lucide-react";
+import { ExampleCard } from "./examples/cards";
 import { readExamples } from "./examples/catalog";
 import c from "./copy.json";
 import { faqSchema,homeDescription,homepageSchema,marketingMetadata,MarketingSchema } from "./marketing-seo";
@@ -12,7 +13,6 @@ export const revalidate=60;
 export const metadata=marketingMetadata("/","siteon.am — Վեբկայքեր փոքր բիզնեսի համար",homeDescription);
 
 const features = [MapPin, Sparkles, Send, Users, PanelsTopLeft, ChartColumn];
-const exampleIcons={beauty:Sparkles,dental:CircleHelp,restaurant:Utensils,auto:Wrench,education:GraduationCap};
 const links = [
   ["#features", c.headings[2]],
   ["#pricing", "Արժեքը"],
@@ -86,8 +86,8 @@ export default async function Home() {
         <div className="crm-board" id="crm-board"><div className="board-title"><MessageCircle size={20}/>CRM</div><div className="board-columns">{["Նոր","Կապվել ենք","Գրանցված"].map((stage,i)=><div key={stage}><b><i/>{stage}</b>{[["Անի","Մարի"],["Արամ"],["Լիլիթ"]][i].map(name=><span key={name}><strong>{name}</strong><small><Clock3 size={12}/>10:24</small></span>)}</div>)}</div></div>
       </section>
       <section className="section tinted" id="examples"><div className="wrap"><h2>{c.headings[6]}</h2><p className="section-note intro">{c.examplesCopy.Subtitle}</p>
-        <div className="grid three">{examples.map(({industry,name,description,href},i)=>{const Icon=exampleIcons[industry] || PanelsTopLeft;return <article className="card example" key={industry}><div className={`example-art example-${i}`}><Icon size={37}/></div><h3>{name}</h3><p>{description}</p><a className="text-link" href={href}>{c.examplesCopy["Card button"]}<ArrowUpRight size={15}/></a></article>})}</div><a className="text-link" href="/examples">{c.examplesCopy["Section button"]}</a></div>
-      </section>
+        <div className="grid three">{examples.map(example=><ExampleCard key={example.id} example={example}/>)}</div>
+        <a className="text-link" href="/examples">{c.examplesCopy["Section button"]}</a></div></section>
       <section className="section wrap" id="comparison"><h2>{c.headings[7]}</h2><div className="table-scroll" tabIndex={0} aria-label={c.headings[7]}><table><thead><tr><td/>{c.columns.map(col=><th scope="col" key={col}>{col}</th>)}</tr></thead><tbody>{c.table.map(([label,...values])=><tr key={label}><th scope="row">{label}</th>{values.map((v,i)=><td key={i}>{v}</td>)}</tr>)}</tbody></table></div><p className="section-note">{c.comparison["Note under table"]}</p></section>
       <Testimonials/>
       <section className="section tinted" id="faq"><div className="wrap narrow"><h2>{c.headings[9]}</h2><div className="faqs">{c.faq.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={19}/></summary><p>{a}</p></details>)}</div><a className="text-link" href="/faq">{c.faqCopy.Link}</a></div></section>
