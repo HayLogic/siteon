@@ -44,3 +44,7 @@ fieldset.editor-field,.editor-row{padding:9px;border:1px solid var(--line);borde
 .editor-theme-thumbnail span{grid-column:1/-1;font-weight:800;padding-inline:4px}
 .editor-theme-dots{display:flex;gap:4px}
 .editor-theme-dots i{width:13px;height:13px;border-radius:50%;border:1px solid var(--line)}
+
+.translation-fields{display:grid;gap:12px;align-items:start;min-width:0}
+.translation-fields>[lang="hy"]{padding:10px;background:var(--surface,#f6f3fb);overflow-wrap:anywhere;white-space:pre-wrap}
+@media(min-width:680px){.translation-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

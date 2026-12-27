@@ -1,3 +1,5 @@
+import { CatalogTranslation,LanguagePanel } from "../../../../../../lib/editor/language-panel";
+import { saveCatalogTranslation } from "../../../../../../lib/editor/translation-actions";
 import { ActionForm } from "../../../../../../lib/forms/feedback";
 import { FieldMark,FormLegend,FieldHint } from "../../../../../../lib/forms/labels";
 import CatalogEditor from "../../../../../../lib/shop/catalog-editor";
@@ -5,7 +7,7 @@ import { editorCatalog } from "../../../../../../lib/shop/catalog";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../../../../../lib/admin";
 import { date, records, siteStatuses, uuid } from "../../../../../../lib/admin-format";
-import { changeSite,sendForReview } from "../actions";
+import { changeSite,sendForReview,changeLanguage } from "../actions";
 import { editorPublicUrl } from "../../../../../../lib/editor/public-url";
 import SiteEditor from "../../../../../../lib/editor/editor";
 
@@ -20,14 +22,17 @@ export default async function Site({ params, searchParams }) {
     <a className="text-link" href={`/admin/clients/${site.workspace_id}`}>← Հաճախորդի տվյալներ</a>
     <h1>{site.name}</h1><p>{siteStatuses.archived}</p>
   </>;
-  const [pages,versions,intakes,subscription] = (await Promise.all([
+  const [allPages,versions,intakes,subscription,languages,rate] = (await Promise.all([
     db.from("pages").select("id,slug,locale,title,seo,blocks,revision").eq("site_id",id).order("order").order("id"),
     db.from("site_versions").select("id,created_at").eq("site_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(10),
     db.from("leads").select("id,name,phone,email,intake,workspaces!inner(is_internal,is_example)")
       .eq("source","form").eq("workspaces.is_internal",true).eq("workspaces.is_example",false).order("created_at",{ascending:false}).limit(30),
     db.from("subscriptions").select("plan:plans!subscriptions_plan_id_fkey(limits)").eq("site_id",id)
       .in("status",["active","unpaid","suspended"]).limit(1).maybeSingle(),
+    db.from("site_languages").select("*").eq("site_id",id),
+    db.rpc("language_addon_rate"),
   ])).map(records);
+  const pages=allPages.filter(page=>page.locale==="hy" || languages.some(l=>l.locale===page.locale && l.status!=="disabled"));
   const home = requested?pages.find(p=>p.id===requested):pages.find(p=>p.slug==="") || pages[0];
   if (requested && !home) notFound();
 
@@ -49,9 +54,12 @@ export default async function Site({ params, searchParams }) {
         <button className="button primary">Ուղարկել կայքը հաստատման</button>
       </ActionForm>
     </section>}
+    <LanguagePanel languages={languages} rate={rate} admin manage={changeLanguage.bind(null,id)}/>
+    {shop && languages.filter(l=>l.status!=="disabled").map(l=><CatalogTranslation key={l.locale} catalog={shop.catalog}
+      translation={l.catalog} locale={l.locale} save={saveCatalogTranslation.bind(null,"admin",id,l.locale)}/>)}
     {shop && <CatalogEditor key={id} scope="admin" site={id} workspace={site.workspace_id} {...shop}/>}
     {home && <SiteEditor key={home.id+`:${restored||""}`} scope="admin"
-      site={{id,name:site.name,industry:site.templates.industry,industryName:site.templates.name,shop:shop?.catalog,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}
+      site={{languageStatus:Object.fromEntries(languages.map(language=>[language.locale,language.status])),id,name:site.name,industry:site.templates.industry,industryName:site.templates.name,shop:shop?.catalog,workspaceId:site.workspace_id,theme:site.theme,status:site.status,logoPath:site.logo_path,publicUrl:await editorPublicUrl(site),flags:subscription?.plan?.limits}} page={home} pages={pages}
       schema={site.templates.blocks_schema} emergency={role==="superadmin"} intakes={intakes} />}
     <section className="card admin-versions"><h2>Հրապարակված տարբերակներ</h2>
       {versions.length ? <ul className="admin-items">{versions.map(version=><li key={version.id}>

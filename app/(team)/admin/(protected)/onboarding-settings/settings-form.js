@@ -4,6 +4,7 @@ import { useActionState,useEffect,useRef,useState } from "react";
 import { FieldHint,FieldMark,FormLegend } from "../../../../../lib/forms/labels";
 import { versionPattern } from "../../../../../lib/forms/fields";
 import { focusError } from "../../../../../lib/forms/feedback";
+import copy from "../../../../copy.json";
 import { saveOnboardingSettings } from "./actions";
 
 const fields=[
@@ -42,6 +43,11 @@ export default function SettingsForm({payment}) {
         <label><span className="field-caption">{label}<FieldMark required={required}/></span><Element {...options} rows={rows} name={name} value={values[name]} required={required} pattern={name==="version"?versionPattern:undefined}
           onChange={e=>setValues({...values,[name]:e.target.value})}
           aria-invalid={!!error} aria-describedby={error?name+"-error":undefined}/><FieldHint format={name}/></label>
+        {name==="body" && <button type="button" className="button secondary"
+          disabled={values.body.includes(copy.offer.languageContractClause)}
+          onClick={()=>setValues({...values,body:[values.body.trim(),copy.offer.languageContractClause].filter(Boolean).join("\n\n")})}>
+          Ավելացնել լեզվի հավելվածի պայմանը
+        </button>}
         {error && <p className="admin-field-error" id={name+"-error"} role="alert">{error}</p>}
       </div>;
     })}
