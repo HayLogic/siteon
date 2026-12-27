@@ -20,14 +20,16 @@ language sql immutable set search_path='' as $$
   select jsonb_build_object('id','tenant-faq','type','faq','enabled',true,'content',jsonb_build_object(
     'title','Հաճախ տրվող հարցեր','items',jsonb_build_array(
       jsonb_build_object('question',case industry
+        when 'tourism' then 'Ուղևորության համար վիզա պե՞տք է։'
         when 'beauty' then 'Ինչպե՞ս ամրագրել այցելություն սրահ։'
         when 'dental' then 'Ինչպե՞ս ամրագրել ատամնաբույժի այցելություն։'
         when 'restaurant' then 'Ինչպե՞ս ամրագրել սեղան։'
         when 'auto' then 'Ինչպե՞ս գրանցվել մեքենայի սպասարկման համար։'
         when 'education' then 'Ինչպե՞ս գրանցվել դասընթացի։'
-        else 'Ինչպե՞ս պատվիրել ապրանք։' end,'answer','[Նշեք գրանցման կամ պատվիրելու եղանակը]'),
+        else 'Ինչպե՞ս պատվիրել ապրանք։' end,'answer',case when industry='tourism' then '[Նշեք պաշտոնական պահանջները կամ ստուգման հղումը]' else '[Նշեք գրանցման կամ պատվիրելու եղանակը]' end),
       jsonb_build_object('question','Վճարման ի՞նչ եղանակներ կան։','answer','[Նշեք վճարման իրական եղանակները]'),
-      jsonb_build_object('question','Որո՞նք են աշխատանքային ժամերը։','answer','[Նշեք իրական աշխատանքային ժամերը]'),
+      jsonb_build_object('question',case when industry='tourism' then 'Ինչպե՞ս չեղարկել ամրագրումը։' else 'Որո՞նք են աշխատանքային ժամերը։' end,
+        'answer',case when industry='tourism' then '[Նշեք չեղարկման իրական պայմանները]' else '[Նշեք իրական աշխատանքային ժամերը]' end),
       jsonb_build_object('question','Որտե՞ղ եք գտնվում։','answer','[Նշեք հասցեն կամ սպասարկման տարածքը]'),
       jsonb_build_object('question',case industry
         when 'shop' then 'Կա՞ առաքում կամ ինքնուրույն վերցնելու հնարավորություն։'
@@ -140,5 +142,6 @@ language sql stable security definer set search_path='' as $$
   select jsonb_build_object('products',coalesce(c.products,'[]'),'categories',coalesce(c.categories,'[]'),'updatedAt',c.updated_at)
   from public.sites s join public.templates t on s.template_id=t.id
   left join public.shop_catalogs c on c.site_id=s.id
-  where s.id=tenant and t.industry='shop' and s.workspace_id=private.live_tenant_workspace(tenant,version)
+  where s.id=tenant and t.industry='shop' and s.status='live' and version=(
+    select id from public.site_versions where site_id=s.id order by created_at desc,id desc limit 1)
 $$;
