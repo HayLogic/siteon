@@ -43,3 +43,5 @@ The dashboard excludes marked test businesses by default. Select the test-data l
 | `/admin/support` | Support action on a client record for superadmins |
 
 The test-data setting is stored in the current browser and controls the dashboard. The Telegram card reports whether the bot answers Telegram's identity check and whether the team chat is configured. Either wallet field accepts an HTTPS link or an account ID with up to 60 letters, digits, spaces or dashes. To publish a new contract, enter both its version and text. Leave both contract fields blank to update payment settings alone.
+
+Set `INDEXNOW_KEY_SECRET` to a server-only random value to enable IndexNow on the existing authenticated notification cron route. Allow outbound `api.indexnow.org` on the worker. Each live site serves its own verification key on the canonical host. Publication and publicly visible catalog changes queue work. The worker compares current page fingerprints, submits changed indexable URLs, throttles each site and retries failed requests. Test sites are excluded.

@@ -41,6 +41,7 @@ export default async function Home({searchParams}) {
       {onboarding.stage===2 && <p>Տվյալները պատրաստ են։ Մենեջերն աշխատում է կայքի վրա։</p>}
       {onboarding.stage===3 && <a className="button primary" href={cabinetUrl("/preview",workspace.id)}>Բացել նախադիտումը</a>}
     </section>}
+    {onboarding?.published && onboarding.stage===3 && <p>Կայքը պատրաստ է։</p>}
     <h2>Այս ամիս</h2>
     <dl className="cabinet-metrics">{[["Այցեր",totals.visits],["Հայտեր",totals.leads],["Զանգի սեղմումներ",totals.calls],["WhatsApp-ի սեղմումներ",totals.whatsapp]].map(([label,value])=>
       <div className="card" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
