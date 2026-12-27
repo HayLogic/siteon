@@ -23,8 +23,8 @@ export default async function Site({ params, searchParams }) {
   const [pages,versions,intakes,subscription] = (await Promise.all([
     db.from("pages").select("id,slug,locale,title,seo,blocks,revision").eq("site_id",id).order("order").order("id"),
     db.from("site_versions").select("id,created_at").eq("site_id",id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(10),
-    db.from("leads").select("id,name,phone,email,intake,workspaces!inner(is_internal)")
-      .eq("source","form").eq("workspaces.is_internal",true).order("created_at",{ascending:false}).limit(30),
+    db.from("leads").select("id,name,phone,email,intake,workspaces!inner(is_internal,is_example)")
+      .eq("source","form").eq("workspaces.is_internal",true).eq("workspaces.is_example",false).order("created_at",{ascending:false}).limit(30),
     db.from("subscriptions").select("plan:plans!subscriptions_plan_id_fkey(limits)").eq("site_id",id)
       .in("status",["active","unpaid","suspended"]).limit(1).maybeSingle(),
   ])).map(records);

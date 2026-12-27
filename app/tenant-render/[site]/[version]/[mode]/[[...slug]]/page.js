@@ -1,3 +1,4 @@
+import { exampleStart } from "../../../../../../lib/examples";
 import { notFound } from "next/navigation";
 import { TenantSite } from "../../../../../../lib/tenant/blocks";
 import { TenantPageView } from "../../../../../../lib/tenant/interaction";
@@ -16,12 +17,12 @@ async function pageData(params) {
   const {site,version,mode,slug} = await params;
   const published = await readPublished(site,version);
   if (!published) notFound();
-  if (published.industry==="shop") published.shop=await readPublicShop(site,version);
+  if (published.industry==="shop") published.shop=published.exampleShop ?? await readPublicShop(site,version);
   const privacy=slug?.length===1 && slug[0]==="privacy";
   const page=privacy?{slug:"privacy",locale:"hy",title:privacyTitle,blocks:[],
     seo:{description:privacyTitle+" · "+published.name}}:shopPage(published,slug) || findPage(published,slug);
   if (!page) notFound();
-  return {site:{...published,test:published.test && mode[2]!=="1",flags:{powered_by:mode[0]==="1",geo:mode[1]==="1"}},page};
+  return {site:{...published,test:published.example || published.test && mode[2]!=="1",flags:{powered_by:mode[0]==="1",geo:mode[1]==="1"}},page};
 }
 
 export async function generateMetadata({params}) {
@@ -35,13 +36,14 @@ export default async function PublicTenant({params}) {
     next:{revalidate:300},
   }):null;
   const notice=page.slug==="privacy"?<article className="tenant-section tenant-privacy-notice">
-    <p>{(template?.body || defaultPrivacy).replaceAll("{business}",()=>site.name)}</p>
+    <p>{site.example?"Այս ցուցադրական կայքում հայտերը և պատվերները չեն ուղարկվում ու չեն պահպանվում։":(template?.body || defaultPrivacy).replaceAll("{business}",()=>site.name)}</p>
     <p>{mapPrivacy}</p>
     <a href="/contact">Կապ բիզնեսի հետ</a>
   </article>:null;
-  return <>{site.shop && <ShopTracking/>}<TenantPageView slug={page.slug} locale={page.locale || "hy"}/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} notice={notice} booking={{
+  return <>{!site.example && <>{site.shop && <ShopTracking/>}<TenantPageView slug={page.slug} locale={page.locale || "hy"}/></>}<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeSchema(structuredData(site,page))}}/><TenantSite site={site} page={page} notice={notice} booking={{
     slug:page.slug,locale:page.locale || "hy",
-    siteKey:process.env.TURNSTILE_SECRET_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY
+    example:site.example,exampleUrl:site.example?exampleStart(site.industry,true):undefined,
+    siteKey:!site.example && process.env.TURNSTILE_SECRET_KEY && process.env.SUPABASE_SERVICE_ROLE_KEY
       ? process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY : undefined,
   }}/></>;
 }

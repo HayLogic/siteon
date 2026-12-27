@@ -19,6 +19,7 @@ export async function proxy(request) {
   const path = request.nextUrl.pathname;
   let decoded;
   try { decoded=decodeURIComponent(path); } catch { return plain(404); }
+  if (/^\/example-assets\/example-(?:tour|clinic|beauty|shop|education|restaurant)\/[a-z0-9-]+\.webp$/.test(decoded)) return NextResponse.next();
   if (/^\/tenant-(render|unavailable|event|meta)(\/|$)/i.test(decoded)) return plain(404);
   const host = classifyHost(request.headers.get("host"), process.env.SITEON_LOCAL_HOSTS==="1" || process.env.NODE_ENV==="development");
   if (!host) return plain(404);
@@ -33,6 +34,7 @@ export async function proxy(request) {
       return NextResponse.rewrite(target,{headers:{"X-Robots-Tag":"noindex","Cache-Control":"private, no-store"}});
     }
     if (path==="/_tenant/events") {
+      if (tenant.example) return NextResponse.json({message:"example"},{headers:{"Cache-Control":"no-store"}});
       target.pathname=`/tenant-event/${tenant.site}/${tenant.version}`;
       return NextResponse.rewrite(target);
     }
@@ -45,7 +47,8 @@ export async function proxy(request) {
     }
     target.pathname=`/tenant-render/${tenant.site}/${tenant.version}/${mode}${path === "/" ? "" : path}`;
     return NextResponse.rewrite(target,{headers:{"Cache-Control":"public, max-age=0, must-revalidate",
-      "Content-Security-Policy":"frame-src 'self' https://www.google.com"}});
+      "Content-Security-Policy":"frame-src 'self' https://www.google.com",
+      ...(tenant.example && {"X-Robots-Tag":"noindex, nofollow"})}});
   }
   const adminPath = path === "/admin" || path.startsWith("/admin/") || path === "/cabinet" || path.startsWith("/cabinet/");
   if (!adminPath && host.kind==="marketing") return NextResponse.next();
