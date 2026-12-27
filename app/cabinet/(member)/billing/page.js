@@ -1,3 +1,4 @@
+import SiteOnLogo from "../../../siteon-logo";
 import { InvoiceLines } from "../../../invoice-lines";
 import copy from "../../../copy.json";
 import { FormLegend,FieldMark } from "../../../../lib/forms/labels";
@@ -15,6 +16,7 @@ function InvoiceList({entries,empty,workspace,methods}) {
     const invoice=URL.parse(item.invoice_url||"");
     const latest=item.payment_reviews?.reduce((last,review)=>!last || last.created_at<review.created_at?review:last,null);
     return <li key={item.id}>
+      <SiteOnLogo compact/>
       <strong>{amd(item.amount)} · {paymentStatuses[item.status]}</strong>
       <InvoiceLines invoice={item}/>
       <p>{item.status==="paid"?"Վճարվել է":"Վճարման ժամկետը"}՝ {date(item.paid_at||item.due_at)}</p>

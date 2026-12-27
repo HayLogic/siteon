@@ -52,6 +52,8 @@ export async function proxy(request) {
       "Content-Security-Policy":"frame-src 'self' https://www.google.com",
       ...(tenant.example && {"X-Robots-Tag":"noindex, nofollow"})}});
   }
+  if (decoded.startsWith("/brand/") || decoded==="/siteon-og.png") return NextResponse.next();
+  if (decoded==="/favicon.ico") return NextResponse.rewrite(new URL("/brand/favicon.ico",request.url));
   const adminPath = path === "/admin" || path.startsWith("/admin/") || path === "/cabinet" || path.startsWith("/cabinet/");
   if (!adminPath && host.kind==="marketing") return NextResponse.next();
   if (host.kind==="admin" && path==="/robots.txt") {

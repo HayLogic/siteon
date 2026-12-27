@@ -1,3 +1,4 @@
+import SiteOnLogo from "../../siteon-logo";
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -14,6 +15,7 @@ export default async function Confirmation() {
   const whatsapp=URL.parse(process.env.NEXT_PUBLIC_WHATSAPP_URL || "");
   if (whatsapp?.protocol==="https:") whatsapp.searchParams.set("text","Բարև, ես "+data.name+" եմ։ Կաբինետի մուտքի նամակը դեռ չեմ ստացել։");
   return <main className="section wrap route">
+    <header className="siteon-route-header"><SiteOnLogo href="/"/></header>
     <span hidden data-registration-completed={createHash("sha256").update(ticket).digest("hex")}/>
     <h1>Գրանցումը հաստատված է։</h1>
     <p>Ստուգեք ձեր էլ. փոստը՝ կաբինետ մուտք գործելու համար։</p>

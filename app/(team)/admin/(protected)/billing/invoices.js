@@ -1,3 +1,4 @@
+import SiteOnLogo from "../../../../siteon-logo";
 import { InvoiceLines } from "../../../../invoice-lines";
 import { FormLegend,FieldMark } from "../../../../../lib/forms/labels";
 import { ActionForm } from "../../../../../lib/forms/feedback";
@@ -11,6 +12,7 @@ export function InvoiceCards({invoices,editable=false}) {
   return <div className="admin-grid">{invoices.map(invoice=>{
     const review=invoice.payment_reviews?.find(item=>item.status==="awaiting");
     return <article className="card" key={invoice.id}>
+    <SiteOnLogo compact/>
     <h3><a href={`/admin/clients/${invoice.workspace_id}`}>{invoice.workspaces.name}</a></h3>
     <p><strong>{amd(invoice.amount)}</strong> · {paymentStatuses[invoice.status]}</p>
     <p>Վճարման ամսաթիվ՝ {date(invoice.due_at)}</p>

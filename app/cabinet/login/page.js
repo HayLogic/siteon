@@ -1,3 +1,4 @@
+import SiteOnLogo from "../../siteon-logo";
 import { FormLegend,FieldMark,FieldHint } from "../../../lib/forms/labels";
 import { ActionForm } from "../../../lib/forms/feedback";
 import { redirect } from "next/navigation";
@@ -10,7 +11,7 @@ export default async function Login({searchParams}) {
   if (await cabinetSession()) redirect(reportPath(report));
   const sms=process.env.SITEON_CABINET_SMS_OTP==="1";
   return <main className="cabinet-login"><section className="card">
-    <a className="cabinet-brand" href="/">siteon<span>.am</span></a>
+    <SiteOnLogo href="/" className="cabinet-brand"/>
     <h1>Հաճախորդի մուտք</h1>
     {error && <p role="alert">Մուտքը չհաջողվեց։ Ստուգեք տվյալները և կրկին փորձեք։</p>}
     <ActionForm className="cabinet-form" action={signIn}><FormLegend/>
