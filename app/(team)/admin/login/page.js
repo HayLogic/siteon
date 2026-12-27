@@ -1,3 +1,4 @@
+import SiteOnLogo from "../../../siteon-logo";
 import { FormLegend,FieldMark,FieldHint } from "../../../../lib/forms/labels";
 import { ActionForm } from "../../../../lib/forms/feedback";
 import { redirect } from "next/navigation";
@@ -13,7 +14,7 @@ export default async function Login({ searchParams }) {
 
   return <main className="admin-auth">
     <div className="card">
-      <a className="admin-brand" href="/admin">siteon<span>.am</span></a>
+      <SiteOnLogo href="/admin" className="admin-brand"/>
       <h1>Թիմի մուտք</h1>
       {!configured && <p role="status">Մուտքի ծառայությունը դեռ կարգավորված չէ։</p>}
       {error && <p role="alert">Չհաջողվեց մուտք գործել։ Ստուգեք տվյալները և կրկին փորձեք։</p>}

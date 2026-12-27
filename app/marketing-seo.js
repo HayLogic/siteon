@@ -3,7 +3,7 @@ import copy from "./copy.json";
 export const origin="https://siteon.am";
 const organization=origin+"/#organization";
 const website=origin+"/#website";
-const image={url:"/siteon-og.png",width:1200,height:630,alt:"siteon.am · HAYLOGIC LINE"};
+const image={url:"/siteon-og.png",width:1200,height:630,alt:"siteon.am"};
 export const homeDescription="Պատրաստում ենք ձեր կայքը 2 օրում, միացնում ենք Google-ին ու Google Maps-ին և հավաքում ենք հայտերը մեկ տեղում։";
 
 export function marketingMetadata(path,title,description) {

@@ -3,6 +3,7 @@ import {
   ChartColumn, Clock3, MapPin, Menu,
   MessageCircle, PanelsTopLeft, Search, Send, ShieldCheck, Sparkles, Users,
 } from "lucide-react";
+import SiteOnLogo from "./siteon-logo";
 import { ExampleCard } from "./examples/cards";
 import { readExamples } from "./examples/catalog";
 import c from "./copy.json";
@@ -20,9 +21,7 @@ const links = [
   ["#faq", "Հարցեր"],
 ];
 
-function Brand() {
-  return <a className="brand" href="/" aria-label="siteon.am"><span className="brand-mark"><i/><i/><i/><i/></span>siteon<span>.am</span></a>;
-}
+
 
 function Start({ children = c.hero["Primary button"] }) {
   return <a className="button primary" href="/start">{children}<ArrowRight size={17}/></a>;
@@ -55,7 +54,7 @@ export default async function Home() {
   const {hero,offer}=c;
   return <>
     <MarketingSchema graph={[...homepageSchema,faqSchema]}/>
-    <header className="header"><div className="wrap header-inner"><Brand/><nav aria-label="Հիմնական ընտրացանկ">{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><div className="header-actions"><Start/><details className="mobile-nav"><summary aria-label="Ընտրացանկ"><Menu size={24}/></summary><nav>{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav></details></div></div></header>
+    <header className="header"><div className="wrap header-inner"><SiteOnLogo href="/" tone="auto"/><nav aria-label="Հիմնական ընտրացանկ">{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><div className="header-actions"><Start/><details className="mobile-nav"><summary aria-label="Ընտրացանկ"><Menu size={24}/></summary><nav>{links.map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav></details></div></div></header>
     <main className="marketing-home">
       <section className="hero"><div className="wrap hero-inner">
         <div className="hero-copy"><div className="badge"><Sparkles size={15}/>{hero.Badge}</div>
@@ -95,7 +94,7 @@ export default async function Home() {
         ? <a className="button secondary" href={process.env.NEXT_PUBLIC_WHATSAPP_URL}><MessageCircle size={17}/>{c.cta["Secondary button"]}</a>
         : <a className="button secondary" href="/start?contact=whatsapp"><MessageCircle size={17}/>{c.cta["Secondary button"]}</a>}</div></div></section>
     </main>
-    <footer className="wrap footer"><Brand/><nav aria-label="Ստորին ընտրացանկ">{[...links,["/terms","Պայմանագիր"],["/privacy","Գաղտնիություն"],["/contact","Կապ"]].map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><span>© {new Date().getFullYear()} siteon.am</span></footer>
+    <footer className="wrap footer"><SiteOnLogo href="/"/><nav aria-label="Ստորին ընտրացանկ">{[...links,["/terms","Պայմանագիր"],["/privacy","Գաղտնիություն"],["/contact","Կապ"]].map(([href,label])=><a href={href} key={href}>{label}</a>)}</nav><span>© {new Date().getFullYear()} HAYLOGIC LINE</span></footer>
     <div className="mobile-start"><div className="mobile-start-bar"><Start/></div></div>
   </>;
 }
