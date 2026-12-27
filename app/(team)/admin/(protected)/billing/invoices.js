@@ -1,3 +1,4 @@
+import { InvoiceLines } from "../../../../invoice-lines";
 import { FormLegend,FieldMark } from "../../../../../lib/forms/labels";
 import { ActionForm } from "../../../../../lib/forms/feedback";
 import { amd,date,paymentStatuses } from "../../../../../lib/admin-format";
@@ -13,6 +14,7 @@ export function InvoiceCards({invoices,editable=false}) {
     <h3><a href={`/admin/clients/${invoice.workspace_id}`}>{invoice.workspaces.name}</a></h3>
     <p><strong>{amd(invoice.amount)}</strong> · {paymentStatuses[invoice.status]}</p>
     <p>Վճարման ամսաթիվ՝ {date(invoice.due_at)}</p>
+    <InvoiceLines invoice={invoice}/>
     <p>Հաշվի կոդը՝ <strong>{invoice.reference_code}</strong></p>
     {invoice.status==="paid" && <p>{methods[invoice.provider]} · {invoice.provider_ref} · {date(invoice.paid_at,true)}</p>}
     {editable && invoice.status==="pending" && (review?<ReviewForm invoice={invoice} review={review}/>:<ActionForm className="admin-form" action={payInvoice.bind(null,invoice.id)}><FormLegend/>

@@ -1,7 +1,7 @@
 import { indexNowKey } from "../../../../../../lib/tenant/indexnow";
 import sharp from "sharp";
 import { assetUrl } from "../../../../../../lib/tenant/content";
-import { readPublished,readPublicShop } from "../../../../../../lib/tenant/published";
+import { readPublished,readPublicShop,readPublishedLanguages } from "../../../../../../lib/tenant/published";
 import { siteSeoFile } from "../../../../../../lib/tenant/seo";
 
 const missing=()=>new Response(null,{status:404,headers:{"Cache-Control":"no-store"}});
@@ -31,6 +31,7 @@ export async function GET(_, {params}) {
       : missing();
   }
   if (file==="favicon.png" && published) return favicon(published);
+  if (published && ["llms.txt","sitemap.xml"].includes(file)) published.languages=await readPublishedLanguages(site);
   const document=published && siteSeoFile(file,{...published,test:published.test && (file==="llms.txt" || mode[2]!=="1")},mode[1]==="1");
   if (!document) return missing();
   return new Response(document.body,{headers:{"Content-Type":document.type+"; charset=utf-8",

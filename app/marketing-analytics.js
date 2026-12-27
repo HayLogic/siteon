@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect,useState } from "react";
+import { tenantUi } from "../lib/tenant/languages";
 import { isMarketing } from "./marketing-attribution";
 
 const consentKey="siteon-analytics-consent";
@@ -43,7 +44,7 @@ function initAnalytics(ga,meta) {
   }
 }
 
-export default function MarketingAnalytics({ga,meta}) {
+export default function MarketingAnalytics({ga,meta,locale}) {
   const pathname=usePathname();
   const [consent,setConsent]=useState(null);
   useEffect(()=>{
@@ -66,9 +67,10 @@ export default function MarketingAnalytics({ga,meta}) {
     setConsent(value);
   }
   if (consent!=="ask") return null;
-  return <aside className="cookie-banner" aria-label="Թխուկների կարգավորումներ">
-    <p>Կարող ենք օգտագործել վերլուծական թխուկներ՝ կայքը բարելավելու համար։ <a href="/privacy">Գաղտնիություն</a></p>
-    <div><button type="button" className="button secondary" onClick={()=>choose("declined")}>Մերժել</button>
-      <button type="button" className="button primary" onClick={()=>choose("accepted")}>Ընդունել</button></div>
+  const ui=tenantUi(locale);
+  return <aside className="cookie-banner" aria-label={ui.cookies}>
+    <p>{ui.cookieText} <a href="/privacy">{ui.privacy}</a></p>
+    <div><button type="button" className="button secondary" onClick={()=>choose("declined")}>{ui.decline}</button>
+      <button type="button" className="button primary" onClick={()=>choose("accepted")}>{ui.accept}</button></div>
   </aside>;
 }

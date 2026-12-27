@@ -57,3 +57,12 @@ export async function sendForReview(site,form) {
   if (error) return {message:"Տվյալները դեռ պատրաստ չեն ստուգման։"};
   redirect("/admin/sites/"+site+"?result=saved");
 }
+
+export async function changeLanguage(site,locale,operation) {
+  const {db}=await requireAdmin();
+  if (!uuid.test(site)) return {message:"Կայքը չի գտնվել։"};
+  const {error}=await db.rpc("manage_site_language",{tenant:site,language:locale,operation});
+  if (error) return {message:error.code==="PT422"?"Լրացրեք թարգմանությունը և փոխարինեք օրինակային տեքստերը։":"Չհաջողվեց փոխել լեզվի կարգավիճակը։"};
+  revalidateTag("tenant:"+site,{expire:0});
+  redirect(`/admin/sites/${site}?result=saved`);
+}
